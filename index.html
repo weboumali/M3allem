@@ -411,7 +411,7 @@
                     املأ النموذج وسنتصل بك عبر WhatsApp لتأكيد الموعد
                 </p>
                 <div class="mt-4">
-                    <span class="preview-badge"><i class="fas fa-eye"></i> معاينة واجهة — لا يتم إرسال بيانات فعلية</span>
+                    <span class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full px-3 py-1 text-xs font-bold"><i class="fas fa-shield-halved"></i> تسجيل حقيقي مع تحقق SMS</span>
                 </div>
             </div>
 
@@ -1013,7 +1013,37 @@
             </div>
 
             <div class="bg-white border-2 border-slate-200 rounded-3xl p-6 md:p-8 shadow-lg reveal">
-                <form id="artisanRegForm" class="space-y-4">
+
+                <div id="artisanAuthPanel" class="bg-primary-50 border border-primary-200 rounded-2xl p-5 mb-6">
+                    <div class="flex items-start gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-primary-700 text-white flex items-center justify-center flex-shrink-0"><i class="fas fa-mobile-screen-button"></i></div>
+                        <div><h3 class="font-bold text-slate-900">تأكيد رقم الهاتف عبر SMS</h3><p class="text-sm text-slate-600 mt-1">أدخل رقمك المغربي، وسنرسل رمز تحقق لمرة واحدة. لا يمكن إنشاء ملف حرفي قبل تأكيد الرقم.</p></div>
+                    </div>
+                    <div id="artisanAuthPhoneStep" class="space-y-3">
+                        <label for="artisanAuthPhone" class="block text-sm font-bold text-slate-700">رقم الهاتف</label>
+                        <div class="flex gap-2">
+                            <input type="tel" id="artisanAuthPhone" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="06XXXXXXXX" class="min-w-0 flex-1 px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-100 focus:outline-none">
+                            <button type="button" id="artisanSendOtpBtn" class="bg-primary-700 hover:bg-primary-800 text-white font-bold px-5 py-3 rounded-xl whitespace-nowrap">إرسال الرمز</button>
+                        </div>
+                        <p class="text-xs text-slate-500">نقبل الأرقام المغربية بصيغة 06 أو 07 أو +212.</p>
+                    </div>
+                    <div id="artisanAuthOtpStep" class="hidden space-y-3 mt-4">
+                        <label for="artisanAuthOtp" class="block text-sm font-bold text-slate-700">رمز التحقق المكوّن من 6 أرقام</label>
+                        <input type="text" id="artisanAuthOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" dir="ltr" placeholder="••••••" class="w-full px-4 py-3 border border-slate-200 rounded-xl text-center tracking-[0.5em] text-xl font-bold focus:border-primary-500 focus:ring-2 focus:ring-primary-100 focus:outline-none">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <button type="button" id="artisanVerifyOtpBtn" class="flex-1 bg-primary-700 hover:bg-primary-800 text-white font-bold py-3 rounded-xl">تأكيد الرمز</button>
+                            <button type="button" id="artisanResendOtpBtn" disabled class="bg-slate-200 text-slate-500 font-bold px-4 py-3 rounded-xl disabled:opacity-60">إعادة الإرسال بعد 60 ثانية</button>
+                        </div>
+                        <button type="button" id="artisanChangePhoneBtn" class="text-sm text-primary-700 underline">تغيير رقم الهاتف</button>
+                    </div>
+                    <div id="artisanAuthStatus" role="status" aria-live="polite" class="hidden mt-3 text-sm p-3 rounded-xl"></div>
+                    <div id="artisanAuthenticatedState" class="hidden mt-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3">
+                        <p class="font-bold"><i class="fas fa-check-circle ml-1"></i> تم التحقق من رقم الهاتف</p>
+                        <p id="artisanAuthenticatedPhone" class="text-sm mt-1" dir="ltr"></p>
+                        <button type="button" id="artisanSignOutBtn" class="text-sm underline mt-2">تسجيل الخروج من هذا الحساب</button>
+                    </div>
+                </div>
+                <form id="artisanRegForm" class="space-y-4 hidden">
                     <div class="grid md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-1">الاسم الكامل *</label>
@@ -1022,8 +1052,8 @@
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-1">رقم WhatsApp *</label>
-                            <input type="tel" id="aPhone" required placeholder="06XXXXXXXX" dir="ltr"
-                                   class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-100 focus:outline-none transition text-right">
+                            <input type="tel" id="aPhone" required readonly aria-readonly="true" placeholder="يُملأ بعد تأكيد OTP" dir="ltr"
+                                   class="w-full px-4 py-3 border border-slate-200 rounded-xl bg-slate-100 text-slate-600 cursor-not-allowed focus:outline-none transition text-right">
                         </div>
                     </div>
 
@@ -1884,6 +1914,214 @@ function normalizeMoroccanPhone(value) {
     return normalized;
 }
 
+let artisanOtpPhone = null;
+let artisanOtpCooldown = null;
+
+function setArtisanAuthMessage(message, kind = 'error') {
+    const box = document.getElementById('artisanAuthStatus');
+    if (!box) return;
+    box.textContent = message;
+    box.className = 'mt-3 text-sm p-3 rounded-xl ' + (kind === 'success'
+        ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+        : 'bg-red-50 border border-red-200 text-red-700');
+    box.classList.remove('hidden');
+}
+
+function clearArtisanAuthMessage() {
+    const box = document.getElementById('artisanAuthStatus');
+    if (box) box.classList.add('hidden');
+}
+
+function startArtisanOtpCooldown(seconds = 60) {
+    const button = document.getElementById('artisanResendOtpBtn');
+    if (!button) return;
+    let remaining = seconds;
+    button.disabled = true;
+    button.textContent = 'إعادة الإرسال بعد ' + remaining + ' ثانية';
+    if (artisanOtpCooldown) clearInterval(artisanOtpCooldown);
+    artisanOtpCooldown = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+            clearInterval(artisanOtpCooldown);
+            artisanOtpCooldown = null;
+            button.disabled = false;
+            button.textContent = 'إعادة إرسال الرمز';
+        } else {
+            button.textContent = 'إعادة الإرسال بعد ' + remaining + ' ثانية';
+        }
+    }, 1000);
+}
+
+async function setArtisanAuthenticated(user) {
+    if (!user || !user.phone) return;
+    const normalized = normalizeMoroccanPhone(user.phone);
+    if (!normalized) {
+        setArtisanAuthMessage('رقم الحساب الموثق ليس رقماً مغربياً صالحاً. يرجى التواصل مع الدعم.');
+        return;
+    }
+    artisanOtpPhone = normalized;
+    document.getElementById('artisanAuthPhoneStep').classList.add('hidden');
+    document.getElementById('artisanAuthOtpStep').classList.add('hidden');
+    document.getElementById('artisanAuthenticatedState').classList.remove('hidden');
+    document.getElementById('artisanAuthenticatedPhone').textContent = normalized;
+    document.getElementById('artisanAuthPhone').value = normalized;
+    document.getElementById('aPhone').value = normalized;
+    document.getElementById('artisanRegForm').classList.remove('hidden');
+    clearArtisanAuthMessage();
+
+    const { data: artisan, error } = await supabaseClient
+        .from('artisans').select('id,status').eq('user_id', user.id).maybeSingle();
+    if (error) {
+        setArtisanAuthMessage('تم التحقق من الهاتف، لكن تعذر التحقق من ملف الحرفي. حاول لاحقاً.');
+        return;
+    }
+    if (artisan) {
+        document.getElementById('artisanRegForm').classList.add('hidden');
+        setArtisanAuthMessage(
+            artisan.status === 'approved'
+                ? 'هذا الحساب مسجل بالفعل وحالته مفعّلة.'
+                : 'هذا الحساب مسجل بالفعل وملفه قيد المراجعة. لا حاجة إلى تسجيل جديد.',
+            'success'
+        );
+    }
+}
+
+function resetArtisanAuthUi() {
+    artisanOtpPhone = null;
+    document.getElementById('artisanAuthPhoneStep').classList.remove('hidden');
+    document.getElementById('artisanAuthOtpStep').classList.add('hidden');
+    document.getElementById('artisanAuthenticatedState').classList.add('hidden');
+    document.getElementById('artisanRegForm').classList.add('hidden');
+    document.getElementById('artisanAuthPhone').value = '';
+    document.getElementById('artisanAuthOtp').value = '';
+    document.getElementById('aPhone').value = '';
+    clearArtisanAuthMessage();
+}
+
+document.getElementById('artisanSendOtpBtn').addEventListener('click', async () => {
+    clearArtisanAuthMessage();
+    if (!supabaseClient) {
+        setArtisanAuthMessage('خدمة الحسابات غير متاحة حالياً. لم يتم إرسال أي رمز.');
+        return;
+    }
+    const phone = normalizeMoroccanPhone(document.getElementById('artisanAuthPhone').value);
+    if (!phone) {
+        setArtisanAuthMessage('أدخل رقم هاتف مغربي صحيحاً مثل 0612345678 أو +212612345678.');
+        return;
+    }
+    const button = document.getElementById('artisanSendOtpBtn');
+    button.disabled = true;
+    button.textContent = 'جارٍ الإرسال...';
+    try {
+        const { error } = await supabaseClient.auth.signInWithOtp({
+            phone,
+            options: { shouldCreateUser: true, channel: 'sms' }
+        });
+        if (error) throw error;
+        artisanOtpPhone = phone;
+        document.getElementById('artisanAuthPhoneStep').classList.add('hidden');
+        document.getElementById('artisanAuthOtpStep').classList.remove('hidden');
+        setArtisanAuthMessage('إذا كان الرقم صالحاً ومسموحاً، فسيصلك رمز التحقق عبر SMS. أدخله لإكمال الدخول أو إنشاء الحساب.', 'success');
+        startArtisanOtpCooldown(60);
+        document.getElementById('artisanAuthOtp').focus();
+    } catch (error) {
+        console.error('SMS OTP request failed:', error);
+        setArtisanAuthMessage('تعذر إرسال الرمز. تحقق من الرقم وإعدادات SMS أو حاول بعد قليل.');
+    } finally {
+        button.disabled = false;
+        button.textContent = 'إرسال الرمز';
+    }
+});
+
+document.getElementById('artisanVerifyOtpBtn').addEventListener('click', async () => {
+    clearArtisanAuthMessage();
+    const token = document.getElementById('artisanAuthOtp').value.trim();
+    if (!artisanOtpPhone || !/^\d{6}$/.test(token)) {
+        setArtisanAuthMessage('أدخل رمزاً صحيحاً مكوّناً من 6 أرقام.');
+        return;
+    }
+    const button = document.getElementById('artisanVerifyOtpBtn');
+    button.disabled = true;
+    button.textContent = 'جارٍ التحقق...';
+    try {
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+            phone: artisanOtpPhone,
+            token,
+            type: 'sms'
+        });
+        if (error) throw error;
+        if (!data.user || !data.session || data.user.phone !== artisanOtpPhone) {
+            throw new Error('OTP_SESSION_PHONE_MISMATCH');
+        }
+        setArtisanAuthMessage('تم تأكيد رقم الهاتف بنجاح.', 'success');
+        await setArtisanAuthenticated(data.user);
+    } catch (error) {
+        console.error('SMS OTP verification failed:', error);
+        setArtisanAuthMessage('رمز التحقق غير صحيح أو منتهي الصلاحية. اطلب رمزاً جديداً ثم حاول مرة أخرى.');
+    } finally {
+        button.disabled = false;
+        button.textContent = 'تأكيد الرمز';
+    }
+});
+
+document.getElementById('artisanResendOtpBtn').addEventListener('click', async () => {
+    if (!artisanOtpPhone || !supabaseClient) return;
+    const button = document.getElementById('artisanResendOtpBtn');
+    button.disabled = true;
+    try {
+        const { error } = await supabaseClient.auth.signInWithOtp({
+            phone: artisanOtpPhone,
+            options: { shouldCreateUser: true, channel: 'sms' }
+        });
+        if (error) throw error;
+        setArtisanAuthMessage('تم طلب رمز جديد. تحقق من رسائل SMS.', 'success');
+        startArtisanOtpCooldown(60);
+    } catch (error) {
+        console.error('SMS OTP resend failed:', error);
+        setArtisanAuthMessage('تعذر إعادة إرسال الرمز. حاول لاحقاً.');
+        button.disabled = false;
+    }
+});
+
+document.getElementById('artisanChangePhoneBtn').addEventListener('click', () => {
+    if (artisanOtpCooldown) clearInterval(artisanOtpCooldown);
+    artisanOtpCooldown = null;
+    document.getElementById('artisanAuthOtpStep').classList.add('hidden');
+    document.getElementById('artisanAuthPhoneStep').classList.remove('hidden');
+    document.getElementById('artisanAuthPhone').value = '';
+    document.getElementById('artisanAuthOtp').value = '';
+    clearArtisanAuthMessage();
+});
+
+document.getElementById('artisanSignOutBtn').addEventListener('click', async () => {
+    if (!supabaseClient) return;
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) {
+        setArtisanAuthMessage('تعذر تسجيل الخروج. حاول مرة أخرى.');
+        return;
+    }
+    resetArtisanAuthUi();
+    setArtisanAuthMessage('تم تسجيل الخروج.', 'success');
+});
+
+async function restoreArtisanSession() {
+    if (!supabaseClient) return;
+    try {
+        const { data: { user }, error } = await supabaseClient.auth.getUser();
+        if (!error && user) await setArtisanAuthenticated(user);
+    } catch (error) {
+        console.warn('Could not restore artisan session:', error);
+    }
+}
+
+supabaseClient?.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT' || !session?.user) {
+        resetArtisanAuthUi();
+    } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        setArtisanAuthenticated(session.user);
+    }
+});
+
 async function getCatalogIds(tradeSlug, neighborhoodName) {
     const { data: trade, error: tradeError } = await supabaseClient
         .from('trades').select('id').eq('slug', tradeSlug).eq('is_active', true).single();
@@ -1994,9 +2232,9 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
         errorDiv.classList.remove('hidden');
         return;
     }
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    if (!session?.user) {
-        errorDiv.textContent = 'تسجيل الحرفي يتطلب حساباً موثقاً وتسجيل الدخول أولاً. لم يتم إرسال أو حفظ أي بيانات. سيتم تفعيل التسجيل بعد إضافة واجهة الحساب.';
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user || !artisanOtpPhone || user.phone !== artisanOtpPhone) {
+        errorDiv.textContent = 'يجب تأكيد رقم الهاتف عبر SMS قبل إرسال ملف الحرفي.';
         errorDiv.classList.remove('hidden');
         return;
     }
@@ -2151,6 +2389,9 @@ function initApp() {
     if (window.location.hash === '#artisan' || window.location.hash.startsWith('#a-')) {
         setMode('artisan');
     }
+
+    // Restore a verified phone session before enabling artisan registration.
+    restoreArtisanSession();
 
     // Init tracking UI
     updateTrackUI();
