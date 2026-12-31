@@ -14,7 +14,7 @@ The browser still calls signInWithOtp({ phone, options: { channel: 'sms' } }): s
 2. Open WhatsApp → API Setup / Getting Started. Meta provisions a test WhatsApp Business Account and a test sender number.
 3. Add your own WhatsApp number as an allowed test recipient. The test sender only works with configured recipients.
 4. Copy the temporary access token, Phone Number ID and WABA ID from the setup panel. Keep them out of GitHub and the browser.
-5. Create an Authentication template with a COPY_CODE OTP button (instructions below). Confirm that Meta approves it before trying to send OTPs.
+5. Create an Authentication template with a COPY_CODE OTP button (instructions below). Confirm that Meta approves it before trying to send OTPs. Keep the template's displayed expiry aligned with Supabase Auth's configured OTP expiry (default 60 seconds).
 6. Test against your own allowed recipient only. Meta's test resources are for development, not customer production traffic.
 
 References:
@@ -33,7 +33,7 @@ Create an Authentication template in WhatsApp Manager or through the WABA /messa
   "category": "AUTHENTICATION",
   "components": [
     { "type": "BODY", "add_security_recommendation": true },
-    { "type": "FOOTER", "code_expiration_minutes": 5 },
+    { "type": "FOOTER", "code_expiration_minutes": 1 },
     {
       "type": "BUTTONS",
       "buttons": [
@@ -44,7 +44,7 @@ Create an Authentication template in WhatsApp Manager or through the WABA /messa
 }
 ~~~
 
-Meta must approve the template. The function sends the OTP as both the body parameter and the copy-code button parameter. Use the exact template language selected in Meta.
+Meta must approve the template. The function sends the OTP as both the body parameter and the copy-code button parameter. The template footer is set to 1 minute to match Supabase Auth's default 60-second OTP expiry; if you change Supabase's OTP expiry, change the template footer to match. Use the exact template language selected in Meta.
 
 ## Deployed Edge Function
 
