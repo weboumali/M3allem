@@ -2129,7 +2129,8 @@ function renderArtisanDashboard(data) {
     coverageBox.replaceChildren();
     const coverage = Array.isArray(data.coverage) ? data.coverage : [];
     if (!coverage.length) {
-        coverageBox.appendChild(dashboardNode('p', 'text-sm text-slate-600', 'لم تُحدد مناطق تغطية بعد.'));
+        const baseCity = artisan.city?.name_ar || 'مدينتك الأساسية';
+        coverageBox.appendChild(dashboardNode('p', 'text-sm text-slate-600', 'التغطية الفعلية حالياً تشمل كامل ' + baseCity + ' وفق التوافق القديم. عند تحديد أحياء، ستقتصر الطلبات على الأحياء التي تختارها.'));
     } else {
         const grouped = new Map();
         coverage.forEach(area => {
