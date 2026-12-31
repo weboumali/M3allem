@@ -40,7 +40,7 @@
 ## نتائج التدقيق والإصلاح
 
 - كشف فحص Supabase عن مفتاحي FK مركبين غير مفهرسين في artisan_service_areas وrequests رغم أن PR السابق ذكر صفراً.
-- أُضيفت migration `20261231202600_index_composite_location_foreign_keys` إلى main وطُبقت على Supabase لإنشاء الفهرسين.
+- أُضيفت migration `20261231202628_index_composite_location_foreign_keys` إلى main وطُبقت على Supabase لإنشاء الفهرسين. أكد فحص pg_constraint/pg_index اللاحق أن جميع مفاتيح FK مفهرسة، ولم يعد Supabase issues يعرض unindexed_foreign_keys.
 - أُصلح اختبار pgTAP ليتحقق من 17 جدولاً بدلاً من 16، وأضيف فحص وجود الفهرسين.
 - فحص Supabase security الحالي لا يعرض findings عند مستوى info.
 - فحص الأداء السابق أظهر فهارس غير مستخدمة؛ لا تُحذف الآن لأن المشروع بلا حمل إنتاجي.
@@ -48,7 +48,7 @@
 
 ## المتبقي — P0/P1
 
-1. إعادة التحقق من انعدام unindexed foreign keys بعد migration.
+1. اكتمل التحقق من انعدام unindexed foreign keys بعد migration؛ راجع docs/04_data_security.md.
 2. تشغيل `supabase test db` من بيئة نظيفة وتسجيل النتائج.
 3. إصلاح أي فشل يظهر في pgTAP أو migrations.
 4. اختبارات قبول متزامنة متعددة الجلسات، idempotency، رفض، انتهاء، اشتراك ونزاع.
