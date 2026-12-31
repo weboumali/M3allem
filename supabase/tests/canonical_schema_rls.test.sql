@@ -1,4 +1,5 @@
 -- Run with: supabase test db
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 -- Requires pgTAP in the local Supabase test database.
 BEGIN;
 SELECT plan(8);
