@@ -79,6 +79,10 @@ In Supabase Dashboard → Authentication → Hooks → Send SMS:
 5. Save and verify the hook configuration.
 6. In Authentication → Sign In / Providers → Phone, enable Phone sign-in and keep phone auto-confirm disabled. Do not enable automatic confirmation because that would bypass OTP delivery.
 
+## Hook timeout and delivery reliability
+
+Supabase HTTP Auth Hooks have a 5-second execution deadline. The Edge Function limits the Meta API request to 3.5 seconds so the Auth request has time to return cleanly. If Meta is slow or unavailable, the hook returns an error and Auth does not pretend the code was delivered; users can retry after the configured rate limit. Do not increase this timeout beyond the Auth Hook deadline.
+
 ## Test sequence
 
 1. Ensure the Meta test sender has your recipient number on its allowlist.
