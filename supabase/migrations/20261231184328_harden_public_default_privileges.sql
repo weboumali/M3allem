@@ -12,7 +12,13 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres
   REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
--- This event-trigger function is invoked by PostgreSQL's event trigger,
--- not by clients through the Data API. Keep execution restricted.
-REVOKE EXECUTE ON FUNCTION public.rls_auto_enable()
-  FROM PUBLIC, anon, authenticated, service_role;
+-- Supabase-hosted projects may provide this platform event-trigger helper,
+-- while a clean local Supabase stack does not. Restrict it when present, but
+-- keep the migration portable and replayable when the platform helper is absent.
+DO $migration$
+BEGIN
+  IF to_regprocedure('public.rls_auto_enable()') IS NOT NULL THEN
+    EXECUTE 'REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated, service_role';
+  END IF;
+END;
+$migration$;
