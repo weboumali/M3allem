@@ -2531,7 +2531,7 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
             p_experience_years: experienceYears
         });
         if (error || !artisanId) throw error || new Error('ARTISAN_REGISTRATION_NOT_CONFIRMED');
-        showArtisanRegSuccess();
+        await setArtisanAuthenticated(user);
     } catch (err) {
         console.error('تعذر حفظ تسجيل الحرفي:', err);
         errorDiv.textContent = err.code === '23505'
