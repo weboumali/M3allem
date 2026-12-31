@@ -1127,6 +1127,18 @@
                         تسجيل جديد
                     </button>
                 </div>
+
+                <div id="artisanCoverageManager" class="hidden mt-6 rounded-2xl border border-primary-100 bg-primary-50/50 p-5 text-right">
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-1">إدارة مناطق التغطية</h3>
+                    <p class="text-sm text-slate-600 mb-3">يمكنك تحديث الأحياء التي تستقبل فيها طلبات الخدمة. لن تُوجَّه إليك طلبات الأحياء غير المحددة.</p>
+                    <p id="artisanCoverageCity" class="font-bold text-primary-800 mb-3"></p>
+                    <div id="artisanCoverageManageOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3" aria-live="polite"></div>
+                    <p id="artisanCoverageManageCount" class="text-xs font-bold text-primary-700 mt-2"></p>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3 mt-4">
+                        <button type="button" id="artisanCoverageSaveBtn" class="bg-primary-700 hover:bg-primary-800 text-white font-bold px-5 py-3 rounded-xl">حفظ مناطق التغطية</button>
+                        <p id="artisanCoverageManageStatus" class="text-sm" role="status"></p>
+                    </div>
+                </div>
             </div>
 
         </div>
@@ -1927,6 +1939,7 @@ function normalizeMoroccanPhone(value) {
 
 let artisanOtpPhone = null;
 let artisanOtpCooldown = null;
+let currentArtisanId = null;
 
 function setArtisanAuthMessage(message, kind = 'error') {
     const box = document.getElementById('artisanAuthStatus');
@@ -1981,24 +1994,39 @@ async function setArtisanAuthenticated(user) {
     clearArtisanAuthMessage();
 
     const { data: artisan, error } = await supabaseClient
-        .from('artisans').select('id,status').eq('user_id', user.id).maybeSingle();
+        .from('artisans').select('id,status,city_id').eq('user_id', user.id).maybeSingle();
     if (error) {
         setArtisanAuthMessage('تم التحقق من الهاتف، لكن تعذر التحقق من ملف الحرفي. حاول لاحقاً.');
         return;
     }
     if (artisan) {
+        currentArtisanId = artisan.id;
         document.getElementById('artisanRegForm').classList.add('hidden');
+        const manager = document.getElementById('artisanCoverageManager');
+        if (artisan.status === 'pending' || artisan.status === 'approved') {
+            manager.classList.remove('hidden');
+            await loadExistingArtisanCoverage(artisan);
+        } else {
+            manager.classList.add('hidden');
+        }
         setArtisanAuthMessage(
             artisan.status === 'approved'
-                ? 'هذا الحساب مسجل بالفعل وحالته مفعّلة.'
-                : 'هذا الحساب مسجل بالفعل وملفه قيد المراجعة. لا حاجة إلى تسجيل جديد.',
-            'success'
+                ? 'هذا الحساب مسجل بالفعل وحالته مفعّلة. يمكنك إدارة مناطق التغطية أدناه.'
+                : artisan.status === 'pending'
+                    ? 'ملفك قيد المراجعة. يمكنك ضبط مناطق التغطية أدناه.'
+                    : 'هذا الحساب غير متاح لتعديل مناطق التغطية حالياً.',
+            artisan.status === 'pending' || artisan.status === 'approved' ? 'success' : 'error'
         );
+    } else {
+        currentArtisanId = null;
+        document.getElementById('artisanCoverageManager').classList.add('hidden');
     }
 }
 
 function resetArtisanAuthUi() {
     artisanOtpPhone = null;
+    currentArtisanId = null;
+    document.getElementById('artisanCoverageManager').classList.add('hidden');
     document.getElementById('artisanAuthPhoneStep').classList.remove('hidden');
     document.getElementById('artisanAuthOtpStep').classList.add('hidden');
     document.getElementById('artisanAuthenticatedState').classList.add('hidden');
@@ -2242,6 +2270,92 @@ async function loadArtisanNeighborhoodOptions(citySlug) {
         container.appendChild(label);
     });
 }
+
+async function loadExistingArtisanCoverage(artisan) {
+    const container = document.getElementById('artisanCoverageManageOptions');
+    const cityLabel = document.getElementById('artisanCoverageCity');
+    const countLabel = document.getElementById('artisanCoverageManageCount');
+    const statusLabel = document.getElementById('artisanCoverageManageStatus');
+    container.innerHTML = '<p class="text-sm text-slate-500">جارٍ تحميل مناطق التغطية...</p>';
+    statusLabel.textContent = '';
+
+    const [{ data: city, error: cityError }, { data: areas, error: areasError }] = await Promise.all([
+        supabaseClient.from('cities').select('name_ar').eq('id', artisan.city_id).single(),
+        supabaseClient.from('artisan_service_areas').select('neighborhood_id').eq('artisan_id', artisan.id)
+    ]);
+    if (cityError || !city || areasError) {
+        container.innerHTML = '<p class="text-sm text-red-600">تعذر تحميل مناطق التغطية الحالية.</p>';
+        return;
+    }
+
+    const { data: neighborhoods, error } = await supabaseClient
+        .from('neighborhoods').select('id,name_ar').eq('city_id', artisan.city_id)
+        .eq('is_active', true).order('name_ar');
+    if (error || !neighborhoods) {
+        container.innerHTML = '<p class="text-sm text-red-600">تعذر تحميل أحياء المدينة.</p>';
+        return;
+    }
+
+    const selectedIds = new Set((areas || []).map(area => area.neighborhood_id).filter(Boolean));
+    cityLabel.textContent = 'المدينة الأساسية: ' + city.name_ar;
+    container.innerHTML = '';
+    neighborhoods.forEach(neighborhood => {
+        const label = document.createElement('label');
+        label.className = 'flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-sm cursor-pointer hover:border-primary-400';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = neighborhood.id;
+        checkbox.checked = selectedIds.has(neighborhood.id);
+        checkbox.className = 'h-4 w-4 accent-teal-700';
+        checkbox.addEventListener('change', updateManagedCoverageCount);
+        const name = document.createElement('span');
+        name.textContent = neighborhood.name_ar;
+        label.appendChild(checkbox);
+        label.appendChild(name);
+        container.appendChild(label);
+    });
+    updateManagedCoverageCount();
+}
+
+function updateManagedCoverageCount() {
+    const count = document.querySelectorAll('#artisanCoverageManageOptions input[type="checkbox"]:checked').length;
+    document.getElementById('artisanCoverageManageCount').textContent =
+        count === 0 ? 'يجب اختيار حي واحد على الأقل.' : 'الأحياء المحددة: ' + count + ' من 20 كحد أقصى';
+}
+
+document.getElementById('artisanCoverageSaveBtn').addEventListener('click', async () => {
+    const button = document.getElementById('artisanCoverageSaveBtn');
+    const status = document.getElementById('artisanCoverageManageStatus');
+    const neighborhoodIds = Array.from(
+        document.querySelectorAll('#artisanCoverageManageOptions input[type="checkbox"]:checked')
+    ).map(input => input.value);
+
+    if (!currentArtisanId || neighborhoodIds.length < 1 || neighborhoodIds.length > 20) {
+        status.textContent = 'اختر من حي واحد إلى 20 حياً قبل الحفظ.';
+        status.className = 'text-sm text-red-700';
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'جارٍ الحفظ...';
+    status.textContent = '';
+    try {
+        const { data: savedCount, error } = await supabaseClient.rpc('update_my_artisan_service_areas', {
+            p_neighborhood_ids: neighborhoodIds
+        });
+        if (error || savedCount !== neighborhoodIds.length) throw error || new Error('COVERAGE_SAVE_NOT_CONFIRMED');
+        status.textContent = 'تم تحديث مناطق التغطية بنجاح.';
+        status.className = 'text-sm text-emerald-700 font-bold';
+        updateManagedCoverageCount();
+    } catch (error) {
+        console.error('تعذر تحديث مناطق التغطية:', error);
+        status.textContent = 'تعذر حفظ التغطية. لم يؤكد الخادم العملية؛ حاول مرة أخرى.';
+        status.className = 'text-sm text-red-700';
+    } finally {
+        button.disabled = false;
+        button.textContent = 'حفظ مناطق التغطية';
+    }
+});
 
 async function getArtisanCatalogIds(tradeSlug, citySlug, neighborhoodIds) {
     const { data: trade, error: tradeError } = await supabaseClient
