@@ -21,7 +21,7 @@
 | Admin dashboard | NOT IMPLEMENTED | الإدارة عبر RPC فقط حالياً |
 | Business notification sender | NOT IMPLEMENTED | notification_jobs queue فقط |
 | Real payment provider | OUT OF SCOPE | لا يوجد تحصيل فعلي |
-| pgTAP execution | NOT VERIFIED | CLI run غير مثبت |
+| pgTAP execution | NOT VERIFIED | CLI run غير مثبت؛ GitHub Actions workflow أضيف لكن لا يوجد run ظاهر حتى وقت التدقيق |
 | Concurrency/load tests | NOT RUN | غير متوفرة كدليل |
 | Backup restore drill | NOT RUN | غير متوفر كدليل |
 | Production security review | NOT RUN | لم تنفذ مراجعة مستقلة |
