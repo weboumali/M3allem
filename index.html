@@ -411,7 +411,7 @@
                     املأ النموذج وسنتصل بك عبر WhatsApp لتأكيد الموعد
                 </p>
                 <div class="mt-4">
-                    <span class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full px-3 py-1 text-xs font-bold"><i class="fas fa-shield-halved"></i> تسجيل حقيقي مع تحقق SMS</span>
+                    <span class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full px-3 py-1 text-xs font-bold"><i class="fas fa-shield-halved"></i> تسجيل حقيقي مع تحقق WhatsApp</span>
                 </div>
             </div>
 
@@ -1017,7 +1017,7 @@
                 <div id="artisanAuthPanel" class="bg-primary-50 border border-primary-200 rounded-2xl p-5 mb-6">
                     <div class="flex items-start gap-3 mb-4">
                         <div class="w-10 h-10 rounded-xl bg-primary-700 text-white flex items-center justify-center flex-shrink-0"><i class="fas fa-mobile-screen-button"></i></div>
-                        <div><h3 class="font-bold text-slate-900">تأكيد رقم الهاتف عبر SMS</h3><p class="text-sm text-slate-600 mt-1">أدخل رقمك المغربي، وسنرسل رمز تحقق لمرة واحدة. لا يمكن إنشاء ملف حرفي قبل تأكيد الرقم.</p></div>
+                        <div><h3 class="font-bold text-slate-900">تأكيد رقم الهاتف عبر WhatsApp</h3><p class="text-sm text-slate-600 mt-1">أدخل رقمك المغربي، وسنرسل رمز تحقق لمرة واحدة. لا يمكن إنشاء ملف حرفي قبل تأكيد الرقم.</p></div>
                     </div>
                     <div id="artisanAuthPhoneStep" class="space-y-3">
                         <label for="artisanAuthPhone" class="block text-sm font-bold text-slate-700">رقم الهاتف</label>
@@ -2021,12 +2021,12 @@ document.getElementById('artisanSendOtpBtn').addEventListener('click', async () 
         artisanOtpPhone = phone;
         document.getElementById('artisanAuthPhoneStep').classList.add('hidden');
         document.getElementById('artisanAuthOtpStep').classList.remove('hidden');
-        setArtisanAuthMessage('إذا كان الرقم صالحاً ومسموحاً، فسيصلك رمز التحقق عبر SMS. أدخله لإكمال الدخول أو إنشاء الحساب.', 'success');
+        setArtisanAuthMessage('إذا كان الرقم صالحاً ومسموحاً، فسيصلك رمز التحقق عبر WhatsApp. أدخله لإكمال الدخول أو إنشاء الحساب.', 'success');
         startArtisanOtpCooldown(60);
         document.getElementById('artisanAuthOtp').focus();
     } catch (error) {
-        console.error('SMS OTP request failed:', error);
-        setArtisanAuthMessage('تعذر إرسال الرمز. تحقق من الرقم وإعدادات SMS أو حاول بعد قليل.');
+        console.error('WhatsApp OTP request failed:', error);
+        setArtisanAuthMessage('تعذر إرسال الرمز. تحقق من الرقم وإعدادات WhatsApp أو حاول بعد قليل.');
     } finally {
         button.disabled = false;
         button.textContent = 'إرسال الرمز';
@@ -2056,7 +2056,7 @@ document.getElementById('artisanVerifyOtpBtn').addEventListener('click', async (
         setArtisanAuthMessage('تم تأكيد رقم الهاتف بنجاح.', 'success');
         await setArtisanAuthenticated(data.user);
     } catch (error) {
-        console.error('SMS OTP verification failed:', error);
+        console.error('WhatsApp OTP verification failed:', error);
         setArtisanAuthMessage('رمز التحقق غير صحيح أو منتهي الصلاحية. اطلب رمزاً جديداً ثم حاول مرة أخرى.');
     } finally {
         button.disabled = false;
@@ -2074,10 +2074,10 @@ document.getElementById('artisanResendOtpBtn').addEventListener('click', async (
             options: { shouldCreateUser: true, channel: 'sms' }
         });
         if (error) throw error;
-        setArtisanAuthMessage('تم طلب رمز جديد. تحقق من رسائل SMS.', 'success');
+        setArtisanAuthMessage('تم طلب رمز جديد. تحقق من رسائل WhatsApp.', 'success');
         startArtisanOtpCooldown(60);
     } catch (error) {
-        console.error('SMS OTP resend failed:', error);
+        console.error('WhatsApp OTP resend failed:', error);
         setArtisanAuthMessage('تعذر إعادة إرسال الرمز. حاول لاحقاً.');
         button.disabled = false;
     }
@@ -2234,7 +2234,7 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
     }
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
     if (userError || !user || !artisanOtpPhone || user.phone !== artisanOtpPhone) {
-        errorDiv.textContent = 'يجب تأكيد رقم الهاتف عبر SMS قبل إرسال ملف الحرفي.';
+        errorDiv.textContent = 'يجب تأكيد رقم الهاتف عبر WhatsApp قبل إرسال ملف الحرفي.';
         errorDiv.classList.remove('hidden');
         return;
     }
