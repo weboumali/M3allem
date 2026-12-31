@@ -1128,17 +1128,7 @@
                     </button>
                 </div>
 
-                <div id="artisanCoverageManager" class="hidden mt-6 rounded-2xl border border-primary-100 bg-primary-50/50 p-5 text-right">
-                    <h3 class="text-lg font-extrabold text-slate-900 mb-1">إدارة مناطق التغطية</h3>
-                    <p class="text-sm text-slate-600 mb-3">يمكنك تحديث الأحياء التي تستقبل فيها طلبات الخدمة. لن تُوجَّه إليك طلبات الأحياء غير المحددة.</p>
-                    <p id="artisanCoverageCity" class="font-bold text-primary-800 mb-3"></p>
-                    <div id="artisanCoverageManageOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3" aria-live="polite"></div>
-                    <p id="artisanCoverageManageCount" class="text-xs font-bold text-primary-700 mt-2"></p>
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-3 mt-4">
-                        <button type="button" id="artisanCoverageSaveBtn" class="bg-primary-700 hover:bg-primary-800 text-white font-bold px-5 py-3 rounded-xl">حفظ مناطق التغطية</button>
-                        <p id="artisanCoverageManageStatus" class="text-sm" role="status"></p>
-                    </div>
-                </div>
+
             </div>
 
         </div>
@@ -1227,99 +1217,82 @@
     <!-- DASHBOARD -->
     <section id="a-dashboard" class="section-padding bg-white">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-
-            <div class="text-center mb-12 reveal">
-                <span class="text-primary-600 font-bold text-sm uppercase tracking-wider">لوحة التحكم</span>
-                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-4">
-                    لوحة الحرفي
-                </h2>
-                <p class="text-lg text-slate-600 mb-4">
-                    الفرص الواردة وسجل الطلبات
-                </p>
-                <span class="preview-badge"><i class="fas fa-eye"></i> معاينة واجهة — بيانات تجريبية</span>
+            <div class="text-center mb-10 reveal">
+                <span class="text-primary-600 font-bold text-sm uppercase tracking-wider">مساحة العمل</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-3">لوحة تشغيل الحرفي</h2>
+                <p class="text-slate-600">الطلبات والعروض والمهام ومناطق التغطية في مكان واحد.</p>
             </div>
 
-            <!-- Opportunities -->
-            <div class="mb-10 reveal">
-                <div class="flex items-center gap-2 mb-4">
-                    <h3 class="text-xl font-bold text-slate-900">فرص الطلبات الواردة</h3>
-                    <span class="bg-accent-100 text-accent-700 text-xs font-bold px-2 py-1 rounded-full">فرصة جديدة</span>
+            <div id="artisanDashboardStatus" class="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 mb-6" role="status" aria-live="polite">
+                سجّل الدخول برقم هاتفك الموثق لعرض بيانات حسابك.
+            </div>
+
+            <div id="artisanDashboardContent" class="hidden space-y-8">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h3 id="artisanDashboardWelcome" class="text-xl font-extrabold text-slate-900"></h3>
+                        <p id="artisanDashboardMeta" class="text-sm text-slate-500 mt-1"></p>
+                    </div>
+                    <button type="button" id="artisanDashboardRefreshBtn" class="border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold px-4 py-2.5 rounded-xl">
+                        <i class="fas fa-rotate ml-1"></i> تحديث البيانات
+                    </button>
                 </div>
 
-                <div class="bg-white border-2 border-accent-200 rounded-2xl p-6 card-hover">
-                    <div class="flex items-start justify-between mb-4 flex-wrap gap-3">
-                        <div>
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="bg-primary-100 text-primary-700 text-xs font-bold px-2 py-0.5 rounded">سباكة</span>
-                                <span class="text-xs text-slate-500">قبل 3 دقائق</span>
-                            </div>
-                            <h4 class="font-bold text-slate-900">تسرب مياه تحت المغسلة</h4>
-                            <p class="text-sm text-slate-600">المعاريف، الدار البيضاء</p>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                        <p class="text-xs text-slate-500 mb-2">عروض تنتظر ردك</p>
+                        <p id="artisanStatOffers" class="text-3xl font-extrabold text-primary-700">—</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                        <p class="text-xs text-slate-500 mb-2">طلبات نشطة</p>
+                        <p id="artisanStatActive" class="text-3xl font-extrabold text-primary-700">—</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                        <p class="text-xs text-slate-500 mb-2">طلبات مكتملة</p>
+                        <p id="artisanStatCompleted" class="text-3xl font-extrabold text-primary-700">—</p>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                        <p class="text-xs text-slate-500 mb-2">فرص مجانية متبقية</p>
+                        <p id="artisanStatFreeLeads" class="text-3xl font-extrabold text-primary-700">—</p>
+                    </div>
+                </div>
+
+                <section>
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <h3 class="text-xl font-extrabold text-slate-900">العروض الواردة والسجل</h3>
+                        <span class="text-xs text-slate-500">آخر 50 عرضاً</span>
+                    </div>
+                    <div id="artisanDashboardOffers" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+                </section>
+
+                <section>
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <h3 class="text-xl font-extrabold text-slate-900">الطلبات المسندة إليك</h3>
+                        <span class="text-xs text-slate-500">آخر 50 تعييناً</span>
+                    </div>
+                    <div id="artisanDashboardAssignments" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+                </section>
+
+                <section>
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-4">مناطق تغطيتك</h3>
+                    <div id="artisanDashboardCoverage" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 mb-4"></div>
+                    <div id="artisanCoverageManager" class="hidden rounded-2xl border border-primary-100 bg-primary-50/50 p-5 text-right">
+                        <h4 class="text-lg font-extrabold text-slate-900 mb-1">تعديل مناطق التغطية</h4>
+                        <p class="text-sm text-slate-600 mb-3">اختر الأحياء التي تستقبل فيها طلبات الخدمة. يمكنك تحديد حي واحد إلى 20 حياً.</p>
+                        <p id="artisanCoverageCity" class="font-bold text-primary-800 mb-3"></p>
+                        <div id="artisanCoverageManageOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3" aria-live="polite"></div>
+                        <p id="artisanCoverageManageCount" class="text-xs font-bold text-primary-700 mt-2"></p>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-3 mt-4">
+                            <button type="button" id="artisanCoverageSaveBtn" class="bg-primary-700 hover:bg-primary-800 text-white font-bold px-5 py-3 rounded-xl">حفظ مناطق التغطية</button>
+                            <p id="artisanCoverageManageStatus" class="text-sm" role="status"></p>
                         </div>
-                        <div class="text-left">
-                            <p class="text-xs text-slate-500">السعر التقديري</p>
-                            <p class="font-extrabold text-primary-700 text-lg">150-200 <span class="text-xs">درهم</span></p>
-                        </div>
                     </div>
+                </section>
 
-                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-sm text-amber-800">
-                        <i class="fas fa-hourglass-half ml-1"></i>
-                        <strong>مهلة الرد:</strong> 25 دقيقة متبقية
-                    </div>
-
-                    <div class="flex gap-2 flex-col sm:flex-row">
-                        <button onclick="showPreviewToast('قبول الفرصة — معاينة واجهة فقط')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg transition">
-                            <i class="fas fa-check ml-1"></i> قبول الفرصة
-                        </button>
-                        <button onclick="showPreviewToast('رفض الفرصة — معاينة واجهة فقط')" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-lg transition">
-                            <i class="fas fa-times ml-1"></i> رفض
-                        </button>
-                    </div>
+                <div class="flex justify-end">
+                    <button type="button" id="artisanDashboardSignOutBtn" class="text-sm font-bold text-red-700 hover:text-red-800 px-4 py-2 rounded-lg border border-red-200 hover:bg-red-50">تسجيل الخروج</button>
                 </div>
             </div>
-
-            <!-- Order History -->
-            <div class="reveal">
-                <div class="flex items-center gap-2 mb-4">
-                    <h3 class="text-xl font-bold text-slate-900">سجل الطلبات</h3>
-                </div>
-
-                <div class="bg-white border-2 border-slate-200 rounded-2xl overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-right min-w-[500px]">
-                            <thead class="bg-slate-50 border-b border-slate-200">
-                                <tr>
-                                    <th class="p-3 text-xs font-bold text-slate-600">الخدمة</th>
-                                    <th class="p-3 text-xs font-bold text-slate-600">الحي</th>
-                                    <th class="p-3 text-xs font-bold text-slate-600">السعر</th>
-                                    <th class="p-3 text-xs font-bold text-slate-600">الحالة</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100">
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="p-3 text-sm text-slate-700">سباكة</td>
-                                    <td class="p-3 text-sm text-slate-700">المعاريف</td>
-                                    <td class="p-3 text-sm font-bold text-slate-700">180 درهم</td>
-                                    <td class="p-3"><span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-1 rounded-full">مكتمل</span></td>
-                                </tr>
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="p-3 text-sm text-slate-700">سباكة</td>
-                                    <td class="p-3 text-sm text-slate-700">الأنفا</td>
-                                    <td class="p-3 text-sm font-bold text-slate-700">220 درهم</td>
-                                    <td class="p-3"><span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-1 rounded-full">مكتمل</span></td>
-                                </tr>
-                                <tr class="hover:bg-slate-50 transition">
-                                    <td class="p-3 text-sm text-slate-700">سباكة</td>
-                                    <td class="p-3 text-sm text-slate-700">المعاريف</td>
-                                    <td class="p-3 text-sm font-bold text-slate-700">150 درهم</td>
-                                    <td class="p-3"><span class="bg-amber-100 text-amber-700 text-xs font-bold px-2 py-1 rounded-full">قيد التنفيذ</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
         </div>
     </section>
 
@@ -2017,16 +1990,247 @@ async function setArtisanAuthenticated(user) {
                     : 'هذا الحساب غير متاح لتعديل مناطق التغطية حالياً.',
             artisan.status === 'pending' || artisan.status === 'approved' ? 'success' : 'error'
         );
+        await loadArtisanDashboard();
     } else {
         currentArtisanId = null;
         document.getElementById('artisanCoverageManager').classList.add('hidden');
     }
 }
 
+
+// ============================================
+// ARTISAN OPERATIONS DASHBOARD
+// ============================================
+function dashboardNode(tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined && value !== null) node.textContent = String(value);
+    return node;
+}
+
+function artisanOfferStatusLabel(status) {
+    return ({
+        offered: 'بانتظار ردك',
+        accepted: 'تم القبول',
+        rejected: 'مرفوض',
+        expired: 'انتهت المهلة'
+    })[status] || status || 'غير معروف';
+}
+
+function artisanAssignmentStatusLabel(status) {
+    return ({
+        assigned: 'تم الإسناد',
+        in_progress: 'قيد التنفيذ',
+        completed: 'مكتمل'
+    })[status] || status || 'غير معروف';
+}
+
+function formatDashboardDate(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('ar-MA', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function setArtisanDashboardMessage(message, kind = 'info') {
+    const box = document.getElementById('artisanDashboardStatus');
+    if (!box) return;
+    box.textContent = message;
+    box.className = 'rounded-xl border p-4 text-sm mb-6 ' + (
+        kind === 'error' ? 'border-red-200 bg-red-50 text-red-800' :
+        kind === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' :
+        'border-slate-200 bg-slate-50 text-slate-700'
+    );
+    box.classList.remove('hidden');
+}
+
+function renderArtisanDashboard(data) {
+    const content = document.getElementById('artisanDashboardContent');
+    const artisan = data.artisan || {};
+    const stats = data.stats || {};
+    content.classList.remove('hidden');
+
+    document.getElementById('artisanDashboardWelcome').textContent =
+        'مرحباً ' + (artisan.display_name || 'بالحرفي');
+    const trade = artisan.trade?.name_ar || 'الخدمة غير محددة';
+    const city = artisan.city?.name_ar || 'المدينة غير محددة';
+    const statusLabel = artisan.status === 'approved' ? 'حساب مفعّل' :
+        artisan.status === 'pending' ? 'الحساب قيد المراجعة' : 'حالة الحساب: ' + (artisan.status || 'غير معروفة');
+    document.getElementById('artisanDashboardMeta').textContent = trade + ' · ' + city + ' · ' + statusLabel;
+
+    document.getElementById('artisanStatOffers').textContent = stats.pending_offers ?? 0;
+    document.getElementById('artisanStatActive').textContent = stats.active_assignments ?? 0;
+    document.getElementById('artisanStatCompleted').textContent = stats.completed_assignments ?? 0;
+    document.getElementById('artisanStatFreeLeads').textContent = artisan.free_leads_remaining ?? 0;
+
+    const offersBox = document.getElementById('artisanDashboardOffers');
+    offersBox.replaceChildren();
+    const offers = Array.isArray(data.offers) ? data.offers : [];
+    if (!offers.length) {
+        offersBox.appendChild(dashboardNode('p', 'rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500', 'لا توجد عروض أو سجلات عروض لعرضها حالياً.'));
+    }
+    offers.forEach(offer => {
+        const card = dashboardNode('article', 'rounded-2xl border border-slate-200 bg-white p-5');
+        const heading = dashboardNode('div', 'flex items-start justify-between gap-3 mb-3');
+        const title = dashboardNode('h4', 'font-extrabold text-slate-900', offer.trade_name || 'طلب خدمة');
+        const badge = dashboardNode('span', 'shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700', artisanOfferStatusLabel(offer.display_status));
+        heading.append(title, badge);
+        card.appendChild(heading);
+        card.appendChild(dashboardNode('p', 'text-sm text-slate-800 leading-7', offer.request_description || 'لا يوجد وصف متاح.'));
+        card.appendChild(dashboardNode('p', 'text-xs text-slate-500 mt-3', [offer.neighborhood_name, offer.city_name].filter(Boolean).join('، ') || 'المنطقة غير محددة'));
+        card.appendChild(dashboardNode('p', 'text-xs text-slate-500 mt-1', 'وصل: ' + formatDashboardDate(offer.offered_at) + ' · ينتهي: ' + formatDashboardDate(offer.expires_at)));
+        if (offer.display_status === 'offered' && new Date(offer.expires_at).getTime() > Date.now()) {
+            const actions = dashboardNode('div', 'grid grid-cols-2 gap-2 mt-4');
+            const accept = dashboardNode('button', 'rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 text-sm', 'قبول العرض');
+            const reject = dashboardNode('button', 'rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 text-sm', 'رفض العرض');
+            accept.type = 'button'; reject.type = 'button';
+            accept.addEventListener('click', () => handleArtisanOfferAction(offer.id, 'accept', accept, reject));
+            reject.addEventListener('click', () => handleArtisanOfferAction(offer.id, 'reject', accept, reject));
+            actions.append(accept, reject);
+            card.appendChild(actions);
+        }
+        offersBox.appendChild(card);
+    });
+
+    const assignmentsBox = document.getElementById('artisanDashboardAssignments');
+    assignmentsBox.replaceChildren();
+    const assignments = Array.isArray(data.assignments) ? data.assignments : [];
+    if (!assignments.length) {
+        assignmentsBox.appendChild(dashboardNode('p', 'rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500', 'لا توجد طلبات مسندة إليك حالياً.'));
+    }
+    assignments.forEach(assignment => {
+        const card = dashboardNode('article', 'rounded-2xl border border-slate-200 bg-white p-5');
+        const heading = dashboardNode('div', 'flex items-start justify-between gap-3 mb-3');
+        heading.append(
+            dashboardNode('h4', 'font-extrabold text-slate-900', assignment.trade_name || 'طلب مسند'),
+            dashboardNode('span', 'rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800', artisanAssignmentStatusLabel(assignment.status))
+        );
+        card.appendChild(heading);
+        card.appendChild(dashboardNode('p', 'text-sm text-slate-800 leading-7', assignment.request_description || 'لا يوجد وصف متاح.'));
+        card.appendChild(dashboardNode('p', 'text-xs text-slate-500 mt-3', [assignment.neighborhood_name, assignment.city_name].filter(Boolean).join('، ') || 'المنطقة غير محددة'));
+        card.appendChild(dashboardNode('p', 'text-xs text-slate-500 mt-1', 'تاريخ الإسناد: ' + formatDashboardDate(assignment.assigned_at)));
+        if (assignment.customer_name) card.appendChild(dashboardNode('p', 'text-sm text-slate-700 mt-3', 'العميل: ' + assignment.customer_name));
+        if (assignment.customer_phone_e164) {
+            const phone = dashboardNode('a', 'inline-flex mt-2 text-sm font-bold text-primary-700 underline', assignment.customer_phone_e164);
+            phone.href = 'tel:' + assignment.customer_phone_e164;
+            card.appendChild(phone);
+        }
+        if (assignment.status === 'assigned' || assignment.status === 'in_progress') {
+            const nextStatus = assignment.status === 'assigned' ? 'in_progress' : 'completed';
+            const button = dashboardNode('button', 'mt-4 w-full rounded-xl bg-primary-700 hover:bg-primary-800 text-white font-bold py-2.5 text-sm',
+                nextStatus === 'in_progress' ? 'بدء تنفيذ الطلب' : 'تأكيد إتمام الطلب');
+            button.type = 'button';
+            button.addEventListener('click', () => handleArtisanAssignmentStatus(assignment.id, nextStatus, button));
+            card.appendChild(button);
+        }
+        assignmentsBox.appendChild(card);
+    });
+
+    const coverageBox = document.getElementById('artisanDashboardCoverage');
+    coverageBox.replaceChildren();
+    const coverage = Array.isArray(data.coverage) ? data.coverage : [];
+    if (!coverage.length) {
+        coverageBox.appendChild(dashboardNode('p', 'text-sm text-slate-600', 'لم تُحدد مناطق تغطية بعد.'));
+    } else {
+        const grouped = new Map();
+        coverage.forEach(area => {
+            const key = area.city_name || 'المدينة';
+            if (!grouped.has(key)) grouped.set(key, []);
+            grouped.get(key).push(area.is_city_wide ? 'كامل المدينة' : area.neighborhood_name);
+        });
+        grouped.forEach((areas, cityName) => {
+            coverageBox.appendChild(dashboardNode('p', 'text-sm text-slate-800 mb-2', cityName + ': ' + areas.filter(Boolean).join('، ')));
+        });
+    }
+    const subscriptionLabel = stats.active_subscription ? 'اشتراك نشط' : 'لا يوجد اشتراك نشط';
+    setArtisanDashboardMessage('تم تحميل بيانات حسابك من الخادم. ' + subscriptionLabel + '. آخر تحديث: ' + formatDashboardDate(data.generated_at), 'success');
+}
+
+async function loadArtisanDashboard() {
+    if (!supabaseClient || !currentArtisanId) return;
+    const refresh = document.getElementById('artisanDashboardRefreshBtn');
+    if (refresh) { refresh.disabled = true; refresh.textContent = 'جارٍ التحديث...'; }
+    setArtisanDashboardMessage('جارٍ تحميل بيانات لوحة التشغيل...');
+    try {
+        const { data, error } = await supabaseClient.rpc('get_my_artisan_dashboard');
+        if (error) throw error;
+        if (!data || !data.artisan || data.artisan.id !== currentArtisanId) throw new Error('DASHBOARD_RESPONSE_INVALID');
+        renderArtisanDashboard(data);
+    } catch (error) {
+        console.error('تعذر تحميل لوحة الحرفي:', error);
+        document.getElementById('artisanDashboardContent').classList.add('hidden');
+        setArtisanDashboardMessage('تعذر تحميل بيانات لوحة التشغيل من الخادم. لم نعرض بيانات تجريبية؛ يرجى إعادة المحاولة.', 'error');
+    } finally {
+        if (refresh) { refresh.disabled = false; refresh.innerHTML = '<i class="fas fa-rotate ml-1"></i> تحديث البيانات'; }
+    }
+}
+
+function createDashboardIdempotencyKey() {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    if (!window.crypto?.getRandomValues) throw new Error('SECURE_RANDOM_UNAVAILABLE');
+    window.crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+}
+
+async function handleArtisanOfferAction(offerId, action, acceptButton, rejectButton) {
+    acceptButton.disabled = true;
+    rejectButton.disabled = true;
+    setArtisanDashboardMessage(action === 'accept' ? 'جارٍ تأكيد قبول العرض...' : 'جارٍ تسجيل رفض العرض...');
+    try {
+        const rpc = action === 'accept' ? 'accept_lead_offer' : 'reject_lead_offer';
+        const args = action === 'accept'
+            ? { p_offer_id: offerId, p_idempotency_key: createDashboardIdempotencyKey() }
+            : { p_offer_id: offerId };
+        const { error } = await supabaseClient.rpc(rpc, args);
+        if (error) throw error;
+        setArtisanDashboardMessage(action === 'accept' ? 'أكد الخادم قبول العرض.' : 'أكد الخادم رفض العرض.', 'success');
+        await loadArtisanDashboard();
+    } catch (error) {
+        console.error('تعذر تنفيذ قرار العرض:', error);
+        setArtisanDashboardMessage('لم يؤكد الخادم العملية. قد تكون المهلة انتهت أو تغيرت حالة العرض؛ حدّث البيانات قبل المحاولة مجدداً.', 'error');
+        await loadArtisanDashboard();
+    } finally {
+        acceptButton.disabled = false;
+        rejectButton.disabled = false;
+    }
+}
+
+async function handleArtisanAssignmentStatus(assignmentId, nextStatus, button) {
+    button.disabled = true;
+    button.textContent = 'جارٍ حفظ الحالة...';
+    try {
+        const { error } = await supabaseClient.rpc('update_assignment_status', {
+            p_assignment_id: assignmentId,
+            p_new_status: nextStatus
+        });
+        if (error) throw error;
+        setArtisanDashboardMessage('تم تأكيد تحديث حالة الطلب من الخادم.', 'success');
+        await loadArtisanDashboard();
+    } catch (error) {
+        console.error('تعذر تحديث حالة الطلب:', error);
+        setArtisanDashboardMessage('تعذر تحديث حالة الطلب. لم نغيّر الحالة محلياً؛ أعد تحميل البيانات وحاول مجدداً.', 'error');
+        await loadArtisanDashboard();
+    } finally {
+        button.disabled = false;
+    }
+}
+
+document.getElementById('artisanDashboardRefreshBtn')?.addEventListener('click', loadArtisanDashboard);
+document.getElementById('artisanDashboardSignOutBtn')?.addEventListener('click', async () => {
+    if (!supabaseClient) return;
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) setArtisanDashboardMessage('تعذر تسجيل الخروج. حاول مرة أخرى.', 'error');
+});
+
 function resetArtisanAuthUi() {
     artisanOtpPhone = null;
     currentArtisanId = null;
     document.getElementById('artisanCoverageManager').classList.add('hidden');
+    document.getElementById('artisanDashboardContent').classList.add('hidden');
+    setArtisanDashboardMessage('سجّل الدخول برقم هاتفك الموثق لعرض بيانات حسابك.');
     document.getElementById('artisanAuthPhoneStep').classList.remove('hidden');
     document.getElementById('artisanAuthOtpStep').classList.add('hidden');
     document.getElementById('artisanAuthenticatedState').classList.add('hidden');
