@@ -1,0 +1,2 @@
+[functions.whatsapp-auth-hook]
+verify_jwt = false
