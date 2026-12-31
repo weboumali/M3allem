@@ -7,7 +7,7 @@
 | Canonical DB schema | IMPLEMENTED | 17 جدولاً على Supabase |
 | RLS | IMPLEMENTED / STRUCTURALLY VERIFIED | 17/17 RLS و25 policy |
 | Catalog seed | IMPLEMENTED | 6 trades، Casablanca، Maârif وAnfa |
-| Composite FK indexes | PATCH APPLIED / RECHECK REQUIRED | migration جديدة مطبقة؛ يلزم فحص Advisor بعد التحديث |
+| Composite FK indexes | IMPLEMENTED / VERIFIED | migration مطبقة؛ كل FK مفهرسة والفحص لا يعرض unindexed_foreign_keys |
 | Atomic acceptance | IMPLEMENTED / SCENARIO TESTED | تقارير سابقة موثقة؛ يلزم pgTAP وconcurrency |
 | Offer expiry cron | ACTIVE | job نشط كل دقيقة |
 | Artisan review RPC | IMPLEMENTED | لا توجد لوحة إدارة |
