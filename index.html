@@ -457,8 +457,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-1">وصف المشكلة (اختياري)</label>
-                        <textarea id="cDescription" rows="3" placeholder="مثال: تسرب مياه تحت المغسلة"
+                        <label class="block text-sm font-bold text-slate-700 mb-1">وصف المشكلة (10 أحرف على الأقل) *</label>
+                        <textarea id="cDescription" required minlength="10" maxlength="3000" rows="3" placeholder="مثال: تسرب مياه تحت المغسلة"
                                   class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-100 focus:outline-none transition"></textarea>
                     </div>
 
@@ -479,7 +479,7 @@
                 <div id="clientOrderSuccess" class="hidden text-center py-6">
                     <i class="fas fa-check-circle text-emerald-500 text-5xl mb-4"></i>
                     <h3 class="text-xl font-bold mb-2">تم استلام طلبك!</h3>
-                    <p class="text-slate-600 mb-4">سيتصل بك حرفي موثق خلال 15 دقيقة عبر WhatsApp</p>
+                    <p class="text-slate-600 mb-4">تم حفظ الطلب. سيخضع للتحقق قبل بدء البحث عن حرفي.</p>
                     <button onclick="resetClientForm()" class="bg-primary-700 hover:bg-primary-800 text-white font-bold px-6 py-2.5 rounded-lg">
                         طلب جديد
                     </button>
@@ -1747,8 +1747,8 @@
 // 1. SUPABASE — explicit configuration; preview fails closed
 // ============================================
 // Public anon/publishable key only. Never place a service-role key here.
-const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
+const SUPABASE_URL = 'https://svmmvvpnsldkaezkiztr.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_XuG3wbn-8I-rlsdEqNcf8Q_rPS-c4UC';
 
 const SUPABASE_CONFIGURED =
     /^https:\/\/[^.]+\.supabase\.co$/.test(SUPABASE_URL) &&
@@ -1875,33 +1875,52 @@ document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 // ============================================
 // 6. CLIENT ORDER FORM
 // ============================================
+function normalizeMoroccanPhone(value) {
+    const digits = String(value || '').replace(/[\\s().-]/g, '');
+    let normalized = digits;
+    if (/^0[5-7]\\d{8}$/.test(digits)) normalized = '+212' + digits.slice(1);
+    else if (/^212[5-7]\\d{8}$/.test(digits)) normalized = '+' + digits;
+    if (!/^\\+212[5-7]\\d{8}$/.test(normalized)) return null;
+    return normalized;
+}
+
+async function getCatalogIds(tradeSlug, neighborhoodName) {
+    const { data: trade, error: tradeError } = await supabaseClient
+        .from('trades').select('id').eq('slug', tradeSlug).eq('is_active', true).single();
+    if (tradeError || !trade) throw new Error('CATALOG_TRADE_UNAVAILABLE');
+    const { data: city, error: cityError } = await supabaseClient
+        .from('cities').select('id').eq('slug', 'casablanca').eq('is_active', true).single();
+    if (cityError || !city) throw new Error('CATALOG_CITY_UNAVAILABLE');
+    const { data: neighborhood, error: neighborhoodError } = await supabaseClient
+        .from('neighborhoods').select('id').eq('city_id', city.id)
+        .eq('name_ar', neighborhoodName).eq('is_active', true).single();
+    if (neighborhoodError || !neighborhood) throw new Error('CATALOG_NEIGHBORHOOD_UNAVAILABLE');
+    return { tradeId: trade.id, cityId: city.id, neighborhoodId: neighborhood.id };
+}
+
 document.getElementById('clientOrderForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-
     const submitBtn = document.getElementById('clientOrderBtn');
     const submitText = document.getElementById('clientOrderText');
     const spinner = document.getElementById('clientOrderSpinner');
     const errorDiv = document.getElementById('clientOrderError');
 
-    const requestData = {
-        client_name: document.getElementById('cName').value.trim(),
-        client_phone: document.getElementById('cPhone').value.trim(),
-        service_type: document.getElementById('cService').value,
-        neighborhood: document.getElementById('cNeighborhood').value,
-        description: document.getElementById('cDescription').value.trim()
-        // Workflow status is server/database-owned; never accept it from the browser.
-    };
+    const customerName = document.getElementById('cName').value.trim();
+    const customerPhone = normalizeMoroccanPhone(document.getElementById('cPhone').value);
+    const tradeSlug = ({
+        'سباكة':'plumbing','كهرباء':'electrical','تبريد':'hvac',
+        'نجارة':'carpentry','صباغة':'painting','صيانة عامة':'general-maintenance'
+    })[document.getElementById('cService').value];
+    const neighborhoodName = document.getElementById('cNeighborhood').value;
+    const description = document.getElementById('cDescription').value.trim();
 
-    if (!requestData.client_name || !requestData.client_phone ||
-        !requestData.service_type || !requestData.neighborhood) {
-        errorDiv.textContent = 'يرجى ملء جميع الحقول المطلوبة';
+    if (!customerName || !customerPhone || !tradeSlug || !neighborhoodName || description.length < 10) {
+        errorDiv.textContent = 'يرجى إدخال الاسم ورقم هاتف مغربي صحيح والخدمة والحي ووصف لا يقل عن 10 أحرف.';
         errorDiv.classList.remove('hidden');
         return;
     }
-
-    const phoneRegex = /^(\+212|0)[5-7]\d{8}$/;
-    if (!phoneRegex.test(requestData.client_phone.replace(/\s/g, ''))) {
-        errorDiv.textContent = 'يرجى إدخال رقم هاتف مغربي صحيح (مثال: 0612345678)';
+    if (!supabaseClient) {
+        errorDiv.textContent = 'الاتصال بقاعدة البيانات غير متاح. لم يتم إرسال الطلب أو حفظه.';
         errorDiv.classList.remove('hidden');
         return;
     }
@@ -1910,22 +1929,29 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
     submitText.textContent = 'جاري الإرسال...';
     spinner.classList.remove('hidden');
     submitBtn.disabled = true;
-
     try {
-        if (!supabaseClient) {
-            throw new Error('PREVIEW_ONLY');
-        }
-
-        const { error } = await supabaseClient.from('requests').insert([requestData]);
+        const { tradeId, cityId, neighborhoodId } = await getCatalogIds(tradeSlug, neighborhoodName);
+        const { data: { user } } = await supabaseClient.auth.getUser();
+        const row = {
+            customer_user_id: user?.id ?? null,
+            customer_name: customerName,
+            customer_phone_e164: customerPhone,
+            trade_id: tradeId,
+            city_id: cityId,
+            neighborhood_id: neighborhoodId,
+            description
+        };
+        const { error } = await supabaseClient.from('requests').insert([row]);
         if (error) throw error;
-
-        // Show success only after Supabase confirms the insert.
         showClientOrderSuccess();
     } catch (err) {
         console.error('تعذر حفظ طلب العميل:', err);
-        errorDiv.textContent = err.message === 'PREVIEW_ONLY'
-            ? 'هذه معاينة للواجهة فقط. لم يتم إرسال الطلب أو حفظه؛ سيصبح الإرسال متاحاً بعد ربط الخادم.'
-            : 'تعذر حفظ الطلب حالياً. لم يتم تأكيد الإرسال؛ يرجى المحاولة لاحقاً.';
+        const messages = {
+            CATALOG_TRADE_UNAVAILABLE: 'الخدمة المختارة غير متاحة حالياً.',
+            CATALOG_CITY_UNAVAILABLE: 'المدينة غير مفعلة حالياً.',
+            CATALOG_NEIGHBORHOOD_UNAVAILABLE: 'الحي المختار غير متاح حالياً.'
+        };
+        errorDiv.textContent = messages[err.message] || 'تعذر حفظ الطلب. لم يؤكد الخادم العملية؛ يرجى المحاولة لاحقاً.';
         errorDiv.classList.remove('hidden');
     } finally {
         submitText.textContent = 'تأكيد الطلب';
@@ -1958,63 +1984,65 @@ function scrollToFormAndFill(serviceType) {
 // ============================================
 document.getElementById('artisanRegForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-
     const submitBtn = document.getElementById('artisanRegBtn');
     const submitText = document.getElementById('artisanRegText');
     const spinner = document.getElementById('artisanRegSpinner');
     const errorDiv = document.getElementById('artisanRegError');
 
-    const artisanData = {
-        full_name: document.getElementById('aName').value.trim(),
-        phone: document.getElementById('aPhone').value.trim(),
-        profession: document.getElementById('aProfession').value,
-        neighborhood: document.getElementById('aNeighborhood').value,
-        years_experience: parseInt(document.getElementById('aExperience').value, 10) || 0,
-        bio: document.getElementById('aBio').value.trim()
-        // status, verification_level and free quota are server/database-owned.
-    };
-
-    if (!artisanData.full_name || !artisanData.phone ||
-        !artisanData.profession || !artisanData.neighborhood) {
-        errorDiv.textContent = 'يرجى ملء جميع الحقول المطلوبة';
+    if (!supabaseClient) {
+        errorDiv.textContent = 'الاتصال بقاعدة البيانات غير متاح؛ لم يتم حفظ التسجيل.';
+        errorDiv.classList.remove('hidden');
+        return;
+    }
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session?.user) {
+        errorDiv.textContent = 'تسجيل الحرفي يتطلب حساباً موثقاً وتسجيل الدخول أولاً. لم يتم إرسال أو حفظ أي بيانات. سيتم تفعيل التسجيل بعد إضافة واجهة الحساب.';
         errorDiv.classList.remove('hidden');
         return;
     }
 
-    const phoneRegex = /^(\+212|0)[5-7]\d{8}$/;
-    if (!phoneRegex.test(artisanData.phone.replace(/\s/g, ''))) {
-        errorDiv.textContent = 'يرجى إدخال رقم هاتف مغربي صحيح (مثال: 0612345678)';
+    const fullName = document.getElementById('aName').value.trim();
+    const phone = normalizeMoroccanPhone(document.getElementById('aPhone').value);
+    const tradeSlug = ({
+        'سباكة':'plumbing','كهرباء':'electrical','تبريد':'hvac',
+        'نجارة':'carpentry','صباغة':'painting','صيانة عامة':'general-maintenance'
+    })[document.getElementById('aProfession').value];
+    const neighborhoodName = document.getElementById('aNeighborhood').value;
+    const experienceYears = Math.max(0, Math.min(50, parseInt(document.getElementById('aExperience').value, 10) || 0));
+    const bio = document.getElementById('aBio').value.trim();
+
+    if (!fullName || !phone || !tradeSlug || !neighborhoodName) {
+        errorDiv.textContent = 'يرجى ملء الحقول المطلوبة وإدخال رقم هاتف مغربي صحيح.';
         errorDiv.classList.remove('hidden');
         return;
     }
 
-    errorDiv.classList.add('hidden');
     submitText.textContent = 'جاري التسجيل...';
     spinner.classList.remove('hidden');
     submitBtn.disabled = true;
-
+    errorDiv.classList.add('hidden');
     try {
-        if (!supabaseClient) {
-            throw new Error('PREVIEW_ONLY');
-        }
+        const { tradeId, cityId, neighborhoodId } = await getCatalogIds(tradeSlug, neighborhoodName);
+        const { error: profileError } = await supabaseClient.from('profiles')
+            .update({ full_name: fullName, phone_e164: phone })
+            .eq('id', session.user.id);
+        if (profileError) throw profileError;
 
-        const { error } = await supabaseClient.from('artisans').insert([artisanData]);
-        if (error) {
-            if (error.code === '23505') throw new Error('هذا الرقم مسجل مسبقاً');
-            throw error;
-        }
-
-        // Show success only after Supabase confirms the insert.
+        const { error } = await supabaseClient.from('artisans').insert([{
+            user_id: session.user.id,
+            trade_id: tradeId,
+            city_id: cityId,
+            display_name: fullName,
+            bio,
+            experience_years: experienceYears
+        }]);
+        if (error) throw error;
         showArtisanRegSuccess();
     } catch (err) {
         console.error('تعذر حفظ تسجيل الحرفي:', err);
-        if (err.message === 'هذا الرقم مسجل مسبقاً') {
-            errorDiv.textContent = err.message;
-        } else if (err.message === 'PREVIEW_ONLY') {
-            errorDiv.textContent = 'هذه معاينة للواجهة فقط. لم يتم إرسال التسجيل أو حفظه؛ سيصبح التسجيل متاحاً بعد ربط الخادم.';
-        } else {
-            errorDiv.textContent = 'تعذر حفظ التسجيل حالياً. لم يتم تأكيد الإرسال؛ يرجى المحاولة لاحقاً.';
-        }
+        errorDiv.textContent = err.code === '23505'
+            ? 'يوجد ملف حرفي مرتبط بهذا الحساب مسبقاً.'
+            : 'تعذر حفظ التسجيل. لم يؤكد الخادم العملية؛ يرجى المحاولة لاحقاً.';
         errorDiv.classList.remove('hidden');
     } finally {
         submitText.textContent = 'تسجيل';
@@ -2076,35 +2104,12 @@ function simulateProgress() {
 // 9. STATS (from Supabase, if available)
 // ============================================
 async function loadStats() {
-    if (!supabaseClient) return;
-
-    try {
-        const { count: artisansCount } = await supabaseClient
-            .from('artisans')
-            .select('*', { count: 'exact', head: true })
-            .eq('is_active', true);
-
-        const { count: requestsCount } = await supabaseClient
-            .from('requests')
-            .select('*', { count: 'exact', head: true });
-
-        const { data: reviewsData } = await supabaseClient
-            .from('reviews')
-            .select('rating');
-
-        const avgRating = reviewsData && reviewsData.length > 0
-            ? (reviewsData.reduce((sum, r) => sum + r.rating, 0) / reviewsData.length).toFixed(1)
-            : '—';
-
-        const elA = document.getElementById('statArtisans');
-        const elR = document.getElementById('statRequests');
-        const elS = document.getElementById('statRating');
-        if (elA) elA.textContent = artisansCount || '0';
-        if (elR) elR.textContent = requestsCount || '0';
-        if (elS) elS.textContent = avgRating;
-    } catch (err) {
-        console.warn('فشل تحميل الإحصائيات (وضع المعاينة):', err);
-    }
+    // Public aggregate views are not part of the initial secure schema.
+    // Avoid exposing private counts or rendering invented statistics.
+    ['statArtisans', 'statRequests', 'statRating'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '—';
+    });
 }
 
 // ============================================
