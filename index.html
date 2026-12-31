@@ -445,14 +445,19 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">الحي *</label>
-                            <select id="cNeighborhood" required
+                            <label class="block text-sm font-bold text-slate-700 mb-1">المدينة *</label>
+                            <select id="cCity" required
                                     class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-100 focus:outline-none transition">
-                                <option value="">اختر الحي</option>
-                                <option value="المعاريف">المعاريف</option>
-                                <option value="الأنفا">الأنفا</option>
+                                <option value="">جارٍ تحميل المدن...</option>
                             </select>
-                            <p class="text-xs text-slate-500 mt-1">المدينة: الدار البيضاء (قريباً مدن أخرى)</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">الحي *</label>
+                            <select id="cNeighborhood" required disabled
+                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-100 focus:outline-none transition">
+                                <option value="">اختر المدينة أولاً</option>
+                            </select>
+                            <p class="text-xs text-slate-500 mt-1">تتغير الأحياء حسب المدينة المختارة.</p>
                         </div>
                     </div>
 
@@ -1072,12 +1077,17 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">الحي *</label>
-                            <select id="aNeighborhood" required
+                            <label class="block text-sm font-bold text-slate-700 mb-1">المدينة *</label>
+                            <select id="aCity" required
                                     class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-100 focus:outline-none transition">
-                                <option value="">اختر الحي</option>
-                                <option value="المعاريف">المعاريف</option>
-                                <option value="الأنفا">الأنفا</option>
+                                <option value="">جارٍ تحميل المدن...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">الحي *</label>
+                            <select id="aNeighborhood" required disabled
+                                    class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-primary-500 focus:ring-2 focus:ring-primary-100 focus:outline-none transition">
+                                <option value="">اختر المدينة أولاً</option>
                             </select>
                         </div>
                     </div>
@@ -2122,12 +2132,69 @@ supabaseClient?.auth.onAuthStateChange((event, session) => {
     }
 });
 
-async function getCatalogIds(tradeSlug, neighborhoodName) {
+async function loadCityOptions() {
+    if (!supabaseClient) return;
+    const { data: cities, error } = await supabaseClient
+        .from('cities').select('slug,name_ar').eq('is_active', true).order('name_ar');
+    const selects = [document.getElementById('cCity'), document.getElementById('aCity')];
+    selects.forEach(select => {
+        if (!select) return;
+        select.innerHTML = '<option value="">اختر المدينة</option>';
+        if (error || !cities) {
+            select.innerHTML = '<option value="">تعذر تحميل المدن</option>';
+            return;
+        }
+        cities.forEach(city => {
+            const option = document.createElement('option');
+            option.value = city.slug;
+            option.textContent = city.name_ar;
+            select.appendChild(option);
+        });
+    });
+}
+
+async function loadNeighborhoodOptions(citySlug, select) {
+    if (!select) return;
+    select.innerHTML = '<option value="">جارٍ تحميل الأحياء...</option>';
+    select.disabled = true;
+    if (!citySlug || !supabaseClient) {
+        select.innerHTML = '<option value="">اختر المدينة أولاً</option>';
+        return;
+    }
+    const { data: city, error: cityError } = await supabaseClient
+        .from('cities').select('id').eq('slug', citySlug).eq('is_active', true).single();
+    if (cityError || !city) {
+        select.innerHTML = '<option value="">المدينة غير متاحة</option>';
+        return;
+    }
+    const { data: neighborhoods, error } = await supabaseClient
+        .from('neighborhoods').select('name_ar').eq('city_id', city.id)
+        .eq('is_active', true).order('name_ar');
+    if (error || !neighborhoods) {
+        select.innerHTML = '<option value="">تعذر تحميل الأحياء</option>';
+        return;
+    }
+    select.innerHTML = '<option value="">اختر الحي</option>';
+    neighborhoods.forEach(neighborhood => {
+        const option = document.createElement('option');
+        option.value = neighborhood.name_ar;
+        option.textContent = neighborhood.name_ar;
+        select.appendChild(option);
+    });
+    select.disabled = neighborhoods.length === 0;
+}
+
+document.getElementById('cCity').addEventListener('change', event =>
+    loadNeighborhoodOptions(event.target.value, document.getElementById('cNeighborhood')));
+document.getElementById('aCity').addEventListener('change', event =>
+    loadNeighborhoodOptions(event.target.value, document.getElementById('aNeighborhood')));
+
+async function getCatalogIds(tradeSlug, citySlug, neighborhoodName) {
     const { data: trade, error: tradeError } = await supabaseClient
         .from('trades').select('id').eq('slug', tradeSlug).eq('is_active', true).single();
     if (tradeError || !trade) throw new Error('CATALOG_TRADE_UNAVAILABLE');
     const { data: city, error: cityError } = await supabaseClient
-        .from('cities').select('id').eq('slug', 'casablanca').eq('is_active', true).single();
+        .from('cities').select('id').eq('slug', citySlug).eq('is_active', true).single();
     if (cityError || !city) throw new Error('CATALOG_CITY_UNAVAILABLE');
     const { data: neighborhood, error: neighborhoodError } = await supabaseClient
         .from('neighborhoods').select('id').eq('city_id', city.id)
@@ -2149,10 +2216,11 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
         'سباكة':'plumbing','كهرباء':'electrical','تبريد':'hvac',
         'نجارة':'carpentry','صباغة':'painting','صيانة عامة':'general-maintenance'
     })[document.getElementById('cService').value];
+    const citySlug = document.getElementById('cCity').value;
     const neighborhoodName = document.getElementById('cNeighborhood').value;
     const description = document.getElementById('cDescription').value.trim();
 
-    if (!customerName || !customerPhone || !tradeSlug || !neighborhoodName || description.length < 10) {
+    if (!customerName || !customerPhone || !tradeSlug || !citySlug || !neighborhoodName || description.length < 10) {
         errorDiv.textContent = 'يرجى إدخال الاسم ورقم هاتف مغربي صحيح والخدمة والحي ووصف لا يقل عن 10 أحرف.';
         errorDiv.classList.remove('hidden');
         return;
@@ -2168,7 +2236,7 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
     spinner.classList.remove('hidden');
     submitBtn.disabled = true;
     try {
-        const { tradeId, cityId, neighborhoodId } = await getCatalogIds(tradeSlug, neighborhoodName);
+        const { tradeId, cityId, neighborhoodId } = await getCatalogIds(tradeSlug, citySlug, neighborhoodName);
         const { data: { user } } = await supabaseClient.auth.getUser();
         const row = {
             customer_user_id: user?.id ?? null,
@@ -2245,11 +2313,12 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
         'سباكة':'plumbing','كهرباء':'electrical','تبريد':'hvac',
         'نجارة':'carpentry','صباغة':'painting','صيانة عامة':'general-maintenance'
     })[document.getElementById('aProfession').value];
+    const citySlug = document.getElementById('aCity').value;
     const neighborhoodName = document.getElementById('aNeighborhood').value;
     const experienceYears = Math.max(0, Math.min(50, parseInt(document.getElementById('aExperience').value, 10) || 0));
     const bio = document.getElementById('aBio').value.trim();
 
-    if (!fullName || !phone || !tradeSlug || !neighborhoodName) {
+    if (!fullName || !phone || !tradeSlug || !citySlug || !neighborhoodName) {
         errorDiv.textContent = 'يرجى ملء الحقول المطلوبة وإدخال رقم هاتف مغربي صحيح.';
         errorDiv.classList.remove('hidden');
         return;
@@ -2398,6 +2467,9 @@ function initApp() {
 
     // Load stats (non-blocking)
     loadStats();
+
+    // Load active cities and their dependent neighborhood choices from the database.
+    loadCityOptions();
 }
 
 if (document.readyState === 'loading') {
