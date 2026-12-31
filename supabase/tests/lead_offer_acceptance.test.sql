@@ -1,4 +1,5 @@
 -- Run with: supabase test db
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 BEGIN;
 SELECT plan(5);
 
