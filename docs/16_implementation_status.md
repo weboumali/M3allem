@@ -6,11 +6,12 @@
 |---|---|---|
 | Canonical DB schema | IMPLEMENTED | 17 جدولاً على Supabase |
 | RLS | IMPLEMENTED / STRUCTURALLY VERIFIED | 17/17 RLS و25 policy |
-| Catalog seed | IMPLEMENTED | 6 trades، Casablanca، Maârif وAnfa |
+| Catalog seed | IMPLEMENTED | 6 trades، 15 مدينة، 58 حياً/منطقة خدمة نشطة |
 | Composite FK indexes | IMPLEMENTED / VERIFIED | migration مطبقة؛ كل FK مفهرسة والفحص لا يعرض unindexed_foreign_keys |
 | Atomic acceptance | IMPLEMENTED / SCENARIO TESTED | تقارير سابقة موثقة؛ يلزم pgTAP وconcurrency |
 | Offer expiry cron | ACTIVE | job نشط كل دقيقة |
 | Artisan review RPC | IMPLEMENTED | لا توجد لوحة إدارة |
+| Artisan service-area management | IMPLEMENTED / E2E PENDING | اختيار متعدد للأحياء، تعديل ذري، وتوزيع الطلب حسب التغطية؛ اختبار متصفح بحساب حقيقي ما زال مطلوباً |
 | Dispute RPC/schema | IMPLEMENTED | لا توجد لوحة إدارة |
 | Simulated ledger | IMPLEMENTED | لا تحصيل حقيقي |
 | Artisan phone Auth UI | PARTIAL | Send SMS hook يحتاج إعداداً |
