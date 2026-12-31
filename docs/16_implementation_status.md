@@ -18,7 +18,8 @@
 | WhatsApp Edge Function | DEPLOYED | ACTIVE v2؛ secrets/Auth Hook/Meta غير مهيأة |
 | Customer request UI | PRESENT / E2E PENDING | عقد API يحتاج اختبار رحلة كاملة |
 | Customer dashboard | NOT IMPLEMENTED | لا توجد لوحة متابعة كاملة |
-| Artisan dashboard | NOT IMPLEMENTED | لا توجد لوحة تشغيل كاملة |
+| Artisan dashboard read API | IMPLEMENTED / SECURITY CHECKED | `get_my_artisan_dashboard()` تعيد بيانات محدودة للحرفي من خلال RPC مع تحقق `auth.uid()`؛ اختبار مستخدم حقيقي وواجهة اللوحة ما زالا قيد التنفيذ |
+| Artisan dashboard UI | NOT IMPLEMENTED | الواجهة الحالية ما زالت معاينة ببيانات ثابتة؛ ربطها بالـ RPC لم يبدأ بعد |
 | Admin dashboard | NOT IMPLEMENTED | الإدارة عبر RPC فقط حالياً |
 | Business notification sender | NOT IMPLEMENTED | notification_jobs queue فقط |
 | Real payment provider | OUT OF SCOPE | لا يوجد تحصيل فعلي |
