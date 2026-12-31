@@ -60,7 +60,8 @@
 
 - ملفات pgTAP موجودة.
 - اختبار RLS محدث ليتحقق من 17 جدولاً وفهرسين مركبين.
-- لم يتم تأكيد تشغيل Supabase CLI/pgTAP بعد التحديث.
+- أضيف GitHub Actions workflow لتشغيل `supabase test db` عند تغييرات supabase؛ لم يظهر تشغيل workflow في نتائج GitHub المتاحة وقت التدقيق، لذلك لم تثبت نتيجة CI.
+- لم يتم تأكيد تشغيل Supabase CLI/pgTAP محلياً بعد التحديث.
 - لا توجد نتائج E2E أو load/concurrency رسمية.
 - لا يوجد restore drill موثق.
 
