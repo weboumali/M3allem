@@ -40,5 +40,5 @@
 
 ## D-009 — الفهارس المركبة للموقع
 - الملاحظة: كشف تدقيق 2026-12-31 عدم وجود فهرسين يغطيان FK المركبين (city_id, neighborhood_id) في requests وartisan_service_areas.
-- القرار: إضافة فهرسين مركبين في migration 20261231202600.
-- الحالة: migration أضيفت إلى main وطُبقت على Supabase؛ إعادة فحص Advisor مطلوبة لتأكيد الإغلاق.
+- القرار: إضافة فهرسين مركبين في migration 20261231202628.
+- الحالة: migration أضيفت إلى main وطُبقت على Supabase؛ فحص pg_constraint/pg_index وفحص Supabase issues أكدا إغلاق فجوة الفهرسة.
