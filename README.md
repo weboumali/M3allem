@@ -32,6 +32,7 @@
 - [حالة التنفيذ](docs/16_implementation_status.md)
 - [سجل القرارات](docs/17_decisions_log.md)
 - [كتالوج المدن والأحياء](docs/18_city_catalog.md)
+- [إدارة مناطق تغطية الحرفي](docs/19_artisan_service_areas.md)
 - [أمن البيانات](docs/04_data_security.md)
 - [خطة التنفيذ](docs/08_technical_execution_plan.md)
 - [WhatsApp OTP](docs/10_whatsapp_cloud_api_auth.md)
