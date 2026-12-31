@@ -1,0 +1,31 @@
+# 16 — حالة التنفيذ (Implementation Status)
+
+تاريخ الحالة: 2026-12-31. الحالة التالية مبنية على الملفات وفحوص GitHub/Supabase المتاحة؛ لا تعني أن كل مسار اختُبر E2E.
+
+| المكوّن | الحالة | الدليل / الفجوة |
+|---|---|---|
+| Canonical DB schema | IMPLEMENTED | 17 جدولاً على Supabase |
+| RLS | IMPLEMENTED / STRUCTURALLY VERIFIED | 17/17 RLS و25 policy |
+| Catalog seed | IMPLEMENTED | 6 trades، Casablanca، Maârif وAnfa |
+| Composite FK indexes | PATCH APPLIED / RECHECK REQUIRED | migration جديدة مطبقة؛ يلزم فحص Advisor بعد التحديث |
+| Atomic acceptance | IMPLEMENTED / SCENARIO TESTED | تقارير سابقة موثقة؛ يلزم pgTAP وconcurrency |
+| Offer expiry cron | ACTIVE | job نشط كل دقيقة |
+| Artisan review RPC | IMPLEMENTED | لا توجد لوحة إدارة |
+| Dispute RPC/schema | IMPLEMENTED | لا توجد لوحة إدارة |
+| Simulated ledger | IMPLEMENTED | لا تحصيل حقيقي |
+| Artisan phone Auth UI | PARTIAL | Send SMS hook يحتاج إعداداً |
+| WhatsApp Edge Function | DEPLOYED | ACTIVE v2؛ secrets/Auth Hook/Meta غير مهيأة |
+| Customer request UI | PRESENT / E2E PENDING | عقد API يحتاج اختبار رحلة كاملة |
+| Customer dashboard | NOT IMPLEMENTED | لا توجد لوحة متابعة كاملة |
+| Artisan dashboard | NOT IMPLEMENTED | لا توجد لوحة تشغيل كاملة |
+| Admin dashboard | NOT IMPLEMENTED | الإدارة عبر RPC فقط حالياً |
+| Business notification sender | NOT IMPLEMENTED | notification_jobs queue فقط |
+| Real payment provider | OUT OF SCOPE | لا يوجد تحصيل فعلي |
+| pgTAP execution | NOT VERIFIED | CLI run غير مثبت |
+| Concurrency/load tests | NOT RUN | غير متوفرة كدليل |
+| Backup restore drill | NOT RUN | غير متوفر كدليل |
+| Production security review | NOT RUN | لم تنفذ مراجعة مستقلة |
+
+## قاعدة تحديث الحالة
+
+يجب تحديث هذا الملف عند كل PR يغيّر حالة ميزة. استخدم الحالات: IMPLEMENTED, PARTIAL, NOT IMPLEMENTED, DEFERRED, NOT VERIFIED, BLOCKED. لا تحول NOT VERIFIED إلى IMPLEMENTED اعتماداً على وجود الكود فقط.
