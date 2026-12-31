@@ -1,7 +1,7 @@
 # 04 — البيانات والعقود والأمن (Data, Schema & Security)
 
 - الإصدار: 1.1
-- الحالة: مواصفات معتمدة؛ لا تعني أن Supabase مطبق أو مدقق.
+- الحالة: مواصفات معتمدة؛ التنفيذ الفعلي موثق أدناه وفق آخر تدقيق مباشر.
 
 ## مبدأ المصدر الوحيد للحقيقة
 
@@ -12,6 +12,7 @@
 ## الكيانات المستهدفة
 
 يجب أولاً جرد الجداول الحالية وتجنب إنشاء بدائل مكررة. الكيانات المرشحة:
+
 profiles, artisans, trades, cities, neighborhoods, artisan_service_areas, requests, lead_offers, assignments, request_status_history, artisan_status_history, financial_ledger, subscriptions, reviews, admin_actions, notification_jobs.
 
 ## عقود البيانات
@@ -46,6 +47,8 @@ profiles, artisans, trades, cities, neighborhoods, artisan_service_areas, reques
 - صلاحيات الإدارة تستند إلى هوية موثوقة ودور محفوظ خادمياً، لا إلى بيانات يرسلها المتصفح.
 - العمليات الحساسة تنفذ عبر RPC/Edge Functions بصلاحيات محدودة.
 - لا يوضع service_role أو أي سر في index.html أو مستودع عام.
+- لا تمنح صلاحيات Data API افتراضياً لجداول أو دوال التطبيق الجديدة؛ تُضاف منح الصلاحيات صراحةً داخل migrations بعد مراجعة RLS.
+- دوال SECURITY DEFINER لا تُعرض للعملاء إلا عند وجود مبرر واضح، تحقق داخلي من الهوية والملكية، وصلاحيات EXECUTE محددة.
 
 ## المعاملات والتكرار
 
@@ -55,6 +58,20 @@ profiles, artisans, trades, cities, neighborhoods, artisan_service_areas, reques
 
 قبل أي migration: نسخة احتياطية مناسبة، مراجعة الاعتماديات، فحص البيانات الحالية، تحديد خطة rollback. لا تُعدّل migrations تاريخية مطبقة؛ أضف migrations جديدة متتابعة.
 
-## الحالة الحالية
+## نتيجة التدقيق والتنفيذ P0 — 2026-12-31
 
-وجود هذا الملف مواصفة وليس إثباتاً على وجود الجداول أو RLS أو الدوال. يلزم تدقيق مشروع Supabase قبل التنفيذ.
+تم فحص مشروع Supabase الحي `M3allem` (PostgreSQL 17) للقراءة فقط قبل التغيير. لم توجد جداول تطبيق في `public`، ولا سياسات تطبيق أو migrations سابقة أو Edge Functions أو مستخدمو Auth أو Storage buckets.
+
+تم تطبيق migration باسم `harden_public_default_privileges`، وإثبات تسجيلها في سجل migrations بالإصدار `20261231184328`. تضمنت:
+- سحب صلاحيات الجداول والتسلسلات والدوال الافتراضية من `anon`, `authenticated`, `service_role` للأشياء التي ينشئها `postgres` في `public`.
+- سحب EXECUTE الافتراضي من `PUBLIC` لدوال `postgres`.
+- سحب EXECUTE من `PUBLIC`, `anon`, `authenticated`, `service_role` عن الدالة `public.rls_auto_enable()` مع إبقائها مرتبطة بحدث PostgreSQL.
+
+التحقق بعد التطبيق أكد أن:
+- الدالة لم تعد قابلة للاستدعاء من أدوار العميل.
+- الامتيازات الافتراضية التي ينشئها `postgres` في `public` أصبحت مقصورة على `postgres`.
+- فحوص Supabase للأمان والأداء والصحة لم تُظهر Issues بعد التطبيق.
+
+**قيد معروف لم يُعالج:** امتيازات `supabase_admin` الافتراضية في `public` ما زالت واسعة. محاولة تعديلها من سياق `postgres` رُفضت من PostgreSQL بسبب الصلاحيات، ولم نستخدم التفافاً لتجاوز ذلك. يجب تعطيل خيار التعريض التلقائي للجداول الجديدة من إعدادات Data API في لوحة Supabase أو اعتماد آلية مدعومة لإدارة امتيازات هذا الدور قبل استخدامه لإنشاء جداول التطبيق. migrations المعتمدة للمنصة ستُنشئ جداول التطبيق بدور `postgres` وتمنح صلاحيات العميل المطلوبة صراحةً بعد إعداد سياسات RLS.
+
+لم تُنشأ جداول التطبيق في هذه المرحلة، ولم تُجرَ أي تغييرات على بيانات مستخدمين.
