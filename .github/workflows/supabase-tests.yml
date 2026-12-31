@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "supabase/**"
+      - "index.html"
       - ".github/workflows/supabase-tests.yml"
   push:
     branches: [main]
@@ -36,3 +37,60 @@ jobs:
       - name: Stop local Supabase stack
         if: always()
         run: supabase stop --no-backup
+
+  frontend-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check inline JavaScript and duplicate HTML IDs
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Checker(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.current = None
+                  self.scripts = []
+
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  element_id = attrs.get("id")
+                  if element_id:
+                      if element_id in self.ids:
+                          raise SystemExit(f"Duplicate HTML id: {element_id}")
+                      self.ids.add(element_id)
+                  if tag == "script":
+                      script_type = (attrs.get("type") or "").lower()
+                      if not attrs.get("src") and script_type not in ("application/ld+json", "application/json"):
+                          self.current = []
+
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.current is not None:
+                      self.scripts.append("".join(self.current))
+                      self.current = None
+
+          parser = Checker()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          if not parser.scripts:
+              raise SystemExit("No inline JavaScript found to check")
+          for index, source in enumerate(parser.scripts):
+              Path(f"/tmp/m3allem-inline-{index}.js").write_text(source, encoding="utf-8")
+          print(f"Found {len(parser.scripts)} inline script block(s); HTML IDs are unique.")
+          PY
+          for file in /tmp/m3allem-inline-*.js; do
+            node --check "$file"
+          done
