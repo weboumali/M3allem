@@ -1744,16 +1744,27 @@
 <!-- ============ SCRIPTS ============ -->
 <script>
 // ============================================
-// 1. SUPABASE — original config preserved as-is (do not modify)
+// 1. SUPABASE — explicit configuration; preview fails closed
 // ============================================
+// Public anon/publishable key only. Never place a service-role key here.
 const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
 const SUPABASE_ANON_KEY = 'YOUR-ANON-KEY';
 
+const SUPABASE_CONFIGURED =
+    /^https:\/\/[^.]+\.supabase\.co$/.test(SUPABASE_URL) &&
+    !SUPABASE_URL.includes('YOUR-PROJECT') &&
+    Boolean(SUPABASE_ANON_KEY) &&
+    !SUPABASE_ANON_KEY.includes('YOUR-ANON-KEY');
+
 let supabaseClient = null;
-try {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-} catch (e) {
-    console.warn('Supabase غير مهيأ — النماذج ستعمل في وضع المعاينة');
+if (SUPABASE_CONFIGURED && window.supabase?.createClient) {
+    try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    } catch (error) {
+        console.error('تعذر تهيئة اتصال Supabase:', error);
+    }
+} else {
+    console.info('M3allem يعمل في وضع المعاينة: لم يتم إرسال أي بيانات إلى الخادم.');
 }
 
 // ============================================
@@ -1877,8 +1888,8 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
         client_phone: document.getElementById('cPhone').value.trim(),
         service_type: document.getElementById('cService').value,
         neighborhood: document.getElementById('cNeighborhood').value,
-        description: document.getElementById('cDescription').value.trim(),
-        status: 'pending'
+        description: document.getElementById('cDescription').value.trim()
+        // Workflow status is server/database-owned; never accept it from the browser.
     };
 
     if (!requestData.client_name || !requestData.client_phone ||
@@ -1901,14 +1912,21 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
     submitBtn.disabled = true;
 
     try {
-        if (supabaseClient) {
-            const { error } = await supabaseClient.from('requests').insert([requestData]);
-            if (error) throw error;
+        if (!supabaseClient) {
+            throw new Error('PREVIEW_ONLY');
         }
+
+        const { error } = await supabaseClient.from('requests').insert([requestData]);
+        if (error) throw error;
+
+        // Show success only after Supabase confirms the insert.
         showClientOrderSuccess();
     } catch (err) {
-        console.warn('خطأ في الحفظ (وضع المعاينة):', err);
-        showClientOrderSuccess();
+        console.error('تعذر حفظ طلب العميل:', err);
+        errorDiv.textContent = err.message === 'PREVIEW_ONLY'
+            ? 'هذه معاينة للواجهة فقط. لم يتم إرسال الطلب أو حفظه؛ سيصبح الإرسال متاحاً بعد ربط الخادم.'
+            : 'تعذر حفظ الطلب حالياً. لم يتم تأكيد الإرسال؛ يرجى المحاولة لاحقاً.';
+        errorDiv.classList.remove('hidden');
     } finally {
         submitText.textContent = 'تأكيد الطلب';
         spinner.classList.add('hidden');
@@ -1951,12 +1969,9 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
         phone: document.getElementById('aPhone').value.trim(),
         profession: document.getElementById('aProfession').value,
         neighborhood: document.getElementById('aNeighborhood').value,
-        years_experience: parseInt(document.getElementById('aExperience').value) || 0,
-        bio: document.getElementById('aBio').value.trim(),
-        verification_level: 1,
-        is_active: false,
-        status: 'pending_review',
-        free_requests_remaining: 5
+        years_experience: parseInt(document.getElementById('aExperience').value, 10) || 0,
+        bio: document.getElementById('aBio').value.trim()
+        // status, verification_level and free quota are server/database-owned.
     };
 
     if (!artisanData.full_name || !artisanData.phone ||
@@ -1979,22 +1994,28 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
     submitBtn.disabled = true;
 
     try {
-        if (supabaseClient) {
-            const { error } = await supabaseClient.from('artisans').insert([artisanData]);
-            if (error && error.code === '23505') {
-                throw new Error('هذا الرقم مسجل مسبقاً');
-            }
-            if (error) throw error;
+        if (!supabaseClient) {
+            throw new Error('PREVIEW_ONLY');
         }
+
+        const { error } = await supabaseClient.from('artisans').insert([artisanData]);
+        if (error) {
+            if (error.code === '23505') throw new Error('هذا الرقم مسجل مسبقاً');
+            throw error;
+        }
+
+        // Show success only after Supabase confirms the insert.
         showArtisanRegSuccess();
     } catch (err) {
-        console.warn('خطأ في التسجيل (وضع المعاينة):', err);
+        console.error('تعذر حفظ تسجيل الحرفي:', err);
         if (err.message === 'هذا الرقم مسجل مسبقاً') {
             errorDiv.textContent = err.message;
-            errorDiv.classList.remove('hidden');
+        } else if (err.message === 'PREVIEW_ONLY') {
+            errorDiv.textContent = 'هذه معاينة للواجهة فقط. لم يتم إرسال التسجيل أو حفظه؛ سيصبح التسجيل متاحاً بعد ربط الخادم.';
         } else {
-            showArtisanRegSuccess();
+            errorDiv.textContent = 'تعذر حفظ التسجيل حالياً. لم يتم تأكيد الإرسال؛ يرجى المحاولة لاحقاً.';
         }
+        errorDiv.classList.remove('hidden');
     } finally {
         submitText.textContent = 'تسجيل';
         spinner.classList.add('hidden');
