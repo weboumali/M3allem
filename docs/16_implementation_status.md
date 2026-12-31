@@ -8,7 +8,7 @@
 | RLS | IMPLEMENTED / STRUCTURALLY VERIFIED | 17/17 RLS و25 policy |
 | Catalog seed | IMPLEMENTED | 6 trades، 15 مدينة، 58 حياً/منطقة خدمة نشطة |
 | Composite FK indexes | IMPLEMENTED / VERIFIED | migration مطبقة؛ كل FK مفهرسة والفحص لا يعرض unindexed_foreign_keys |
-| Atomic acceptance | IMPLEMENTED / SCENARIO TESTED | تقارير سابقة موثقة؛ يلزم pgTAP وconcurrency |
+| Atomic acceptance | IMPLEMENTED / SCENARIO TESTED | اختبارات سيناريو سابقة موثقة؛ يلزم pgTAP وconcurrency |
 | Offer expiry cron | ACTIVE | job نشط كل دقيقة |
 | Artisan review RPC | IMPLEMENTED | لا توجد لوحة إدارة |
 | Artisan service-area management | IMPLEMENTED / E2E PENDING | اختيار متعدد للأحياء، تعديل ذري، وتوزيع الطلب حسب التغطية؛ اختبار متصفح بحساب حقيقي ما زال مطلوباً |
@@ -18,12 +18,12 @@
 | WhatsApp Edge Function | DEPLOYED | ACTIVE v2؛ secrets/Auth Hook/Meta غير مهيأة |
 | Customer request UI | PRESENT / E2E PENDING | عقد API يحتاج اختبار رحلة كاملة |
 | Customer dashboard | NOT IMPLEMENTED | لا توجد لوحة متابعة كاملة |
-| Artisan dashboard read API | IMPLEMENTED / SECURITY CHECKED | `get_my_artisan_dashboard()` تعيد بيانات محدودة للحرفي من خلال RPC مع تحقق `auth.uid()`؛ اختبار مستخدم حقيقي وواجهة اللوحة ما زالا قيد التنفيذ |
-| Artisan dashboard UI | IMPLEMENTED / E2E PENDING | استبدال بيانات المعاينة ببيانات RPC؛ قبول/رفض العروض وتحديث حالة التعيين وإظهار التغطية؛ يلزم اختبار متصفح بحساب حقيقي |
+| Artisan dashboard read API | IMPLEMENTED / SECURITY CHECKED / SYNTHETIC INTEGRATION TESTED | تحقق الملكية عبر auth.uid()، فصل بيانات العميل قبل القبول، وإظهار التواصل بعد التعيين؛ أضيف اختبار pgTAP |
+| Artisan dashboard UI | IMPLEMENTED / BROWSER E2E PENDING | بيانات RPC حقيقية، قبول/رفض العروض وتحديث حالة التعيين والتغطية؛ يلزم اختبار متصفح بجلسة Auth حقيقية |
 | Admin dashboard | NOT IMPLEMENTED | الإدارة عبر RPC فقط حالياً |
 | Business notification sender | NOT IMPLEMENTED | notification_jobs queue فقط |
 | Real payment provider | OUT OF SCOPE | لا يوجد تحصيل فعلي |
-| pgTAP execution | NOT VERIFIED | CLI run غير مثبت؛ GitHub Actions workflow أضيف لكن لا يوجد run ظاهر حتى وقت التدقيق |
+| pgTAP execution | NOT VERIFIED IN CI | اختبار لوحة الحرفي أضيف؛ يلزم تشغيل GitHub Actions أو Supabase CLI لإثبات نتائج suite كاملة |
 | Concurrency/load tests | NOT RUN | غير متوفرة كدليل |
 | Backup restore drill | NOT RUN | غير متوفر كدليل |
 | Production security review | NOT RUN | لم تنفذ مراجعة مستقلة |
