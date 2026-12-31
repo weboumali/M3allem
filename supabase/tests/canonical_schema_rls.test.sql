@@ -2,12 +2,12 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 -- Requires pgTAP in the local Supabase test database.
 BEGIN;
-SELECT plan(8);
+SELECT plan(10);
 SELECT ok(
-  (SELECT count(*) = 16 AND bool_and(c.relrowsecurity)
+  (SELECT count(*) = 17 AND bool_and(c.relrowsecurity)
    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
    WHERE n.nspname='public' AND c.relkind='r'),
-  'all 16 application tables have RLS enabled'
+  'all 17 application tables have RLS enabled'
 );
 SELECT ok(NOT has_function_privilege('anon','public.accept_lead_offer(uuid,uuid)','EXECUTE'),
   'anon cannot execute the acceptance RPC');
@@ -21,6 +21,14 @@ SELECT ok(NOT has_table_privilege('authenticated','public.artisans','UPDATE'),
   'artisan clients cannot update protected artisan fields');
 SELECT ok(has_table_privilege('anon','public.requests','INSERT'),
   'guest clients can submit requests');
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='artisan_service_areas_city_neighborhood_idx'),
+  'artisan service area composite location FK is indexed'
+);
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='requests_city_neighborhood_idx'),
+  'request composite location FK is indexed'
+);
 
 -- Verify that catalog rows exist and are readable through the public catalog API.
 SELECT is((SELECT count(*)::integer FROM public.trades WHERE is_active), 6,
