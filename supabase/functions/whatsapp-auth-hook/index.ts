@@ -58,7 +58,7 @@ Deno.serve(async (req: Request) => {
   const recipient = phone.replace(/\D/g, "");
   const endpoint = "https://graph.facebook.com/" + graphVersion + "/" + phoneNumberId + "/messages";
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
+  const timeout = setTimeout(() => controller.abort(), 3500);
 
   try {
     const response = await fetch(endpoint, {
