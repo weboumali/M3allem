@@ -2,9 +2,9 @@
 
 ## الحالة
 
-هذا التنفيذ يضيف نواة العامل إلى المستودع: حجز ذري، lease مؤقت، fencing token، backoff، استعادة العمل المتروك، وحالات فشل نهائية. لا يعني دمج الشيفرة أن الإرسال الحقيقي أصبح نشطاً.
+هذا التنفيذ يضيف نواة العامل إلى المستودع: حجز ذري، lease مؤقت، fencing token، backoff، استعادة العمل المتروك، وحالات فشل نهائية. دمج الشيفرة ونشر Edge Function لا يعني أن الإرسال الحقيقي أصبح نشطاً.
 
-**الإرسال مغلق افتراضياً.** لن يحجز العامل أي مهمة ما لم تضبط جميع الإعدادات السرية وNOTIFICATIONS_ENABLED=true. لا يتم نشر العامل أو جدولة استدعائه في Supabase المستضاف ضمن هذا التغيير.
+**الحالة المستضافة:** PR #23 مدمج؛ migration `20270101160000_add_notification_worker_leases_and_retries` مسجلة في Supabase، وEdge Function `notification-worker` منشورة ACTIVE مع `verify_jwt=false`. امتداد pg_net 0.20.4 مثبت في schema `extensions`، وpg_cron وVault متاحان. لم تُنشأ جدولة للـworker، ولم يثبت إعداد أسرار Meta أو اعتماد القالب أو إرسال أي رسالة. الإرسال مغلق افتراضياً.
 
 ## تدفق العمل
 
@@ -57,13 +57,17 @@ Edge Function secrets (لا تضعها في Git أو الواجهة):
 
 ## الجدولة المستضافة — خطوة تشغيل منفصلة
 
-لا تنفذ الجدولة قبل نشر الوظيفة وضبط secrets واعتماد القالب. عند الجاهزية:
-- ثبّت pg_net في schema extensions وفق دليل Supabase، وتأكد من صلاحيات net.http_post على دور مالك cron.
-- خزّن Project URL وNOTIFICATION_WORKER_SECRET وSupabase publishable key في Supabase Vault.
-- أنشئ cron job كل دقيقة يستدعي /functions/v1/notification-worker مع apikey يحمل publishable key وx-worker-secret يحمل السر الداخلي. لا تستخدم secret/service-role key في headers الخاصة بـ pg_net.
-- verify_jwt=false يعطل فحص JWT على مستوى المنصة لهذه الوظيفة فقط؛ المصادقة الفعلية داخل handler تتم بمقارنة x-worker-secret. publishable key ليس وسيلة المصادقة ولا يُعامل كسر.
-- راجع تحذير Supabase بأن headers المفكوكة في طابور pg_net قد تكون قابلة للقراءة من أدوار قاعدة البيانات التي تملك تسجيل الدخول؛ قيد صلاحيات الوصول ودوّر السر عند الحاجة.
-- لا ترسل service-role key داخل headers الخاصة بـ pg_net. العامل يستخدم مفتاح الخدمة من بيئة Edge Function فقط.
+لا تنفذ الجدولة قبل نشر الوظيفة وضبط secrets واعتماد القالب. **في الحالة الحالية pg_net مثبت بالفعل** في schema `extensions` بالإصدار 0.20.4؛ لا تعِد تثبيته لمجرد اتباع هذا الدليل. لم يتم إنشاء Cron job لعامل الإشعارات.
+
+عند الجاهزية:
+- تأكد من صلاحيات `net.http_post` على دور مالك Cron، ومن أن أدوار قاعدة البيانات غير المصرح لها لا تستطيع قراءة بيانات الطلبات/headers المخزنة في طابور pg_net.
+- خزّن Project URL و`NOTIFICATION_WORKER_SECRET` في Supabase Vault، مع ضبط القيمة نفسها كـ Edge Function Secret. لا حاجة إلى تخزين publishable key لهذا الاستدعاء.
+- أنشئ Cron job كل دقيقة يستدعي `/functions/v1/notification-worker` ويرسل فقط header `x-worker-secret` الذي يحمل السر الداخلي المسترجع من Vault. لا تضف `apikey`؛ handler لا يعتمد عليه لأن `verify_jwt=false`، والتحقق يتم داخل handler بمقارنة `x-worker-secret`.
+- لا تضع أبداً service-role key أو secret key في headers الخاصة بـ pg_net أو نص SQL أو Git.
+- اجعل `NOTIFICATIONS_ENABLED=true` آخر خطوة، بعد اعتماد قالب Meta وضبط جميع الأسرار واختبار الاستدعاء على بيئة آمنة. قبل ذلك يبقى العامل fail-closed.
+- راجع صلاحيات الوصول إلى بيانات طابور pg_net ودوّر `NOTIFICATION_WORKER_SECRET` إذا تعرض أو اشتُبه في كشفه.
+
+تنبيه: `verify_jwt=false` يعطل فحص JWT على مستوى المنصة لهذه الوظيفة فقط؛ لا يعني أن endpoint مفتوح بلا حماية، لأن handler يشترط السر الداخلي في `x-worker-secret`.
 
 مراجع Supabase: [Scheduling Edge Functions](https://supabase.com/docs/guides/functions/schedule-functions)، [pg_net](https://supabase.com/docs/guides/database/extensions/pg_net)، [Vault](https://supabase.com/docs/guides/database/vault).
 
@@ -88,3 +92,15 @@ Edge Function secrets (لا تضعها في Git أو الواجهة):
 3. يعتمد قالب Meta العربي وتضبط secrets خارج Git.
 4. يختبر الاستدعاء المجدول على بيئة آمنة، ثم تجربة إرسال بمستلم اختباري بموافقة صريحة.
 5. تضاف مراقبة queue age، retries، failed jobs، provider latency/errors واختبار تنبيه.
+
+## سجل التحقق المستضاف — 2027-01-01
+
+- PR #23 مدمج في main (merge commit المختصر 7afa135a).
+- migration 20270101160000_add_notification_worker_leases_and_retries مسجلة في سجل migrations المستضاف.
+- notification-worker منشورة ACTIVE مع verify_jwt=false.
+- pg_net 0.20.4 مثبت في schema extensions؛ pg_cron وVault متاحان.
+- لم يُنشأ Cron job لعامل الإشعارات؛ لا توجد jobs وقت الفحص ولا رسائل مرسلة مثبتة.
+- اختبارات CI في Run 92 (53146894474) نجحت في jobs الأربعة؛ اختبارات worker شملت 23 assertion، واختبار التزامن شغّل 4 workers على 20 job مع 20 claim فريداً و0 duplicate claims.
+- هذه الأدلة تثبت نواة التنفيذ والاختبارات، ولا تثبت تكامل Meta أو التسليم الفعلي أو الجاهزية التشغيلية.
+
+**التصنيف الحالي:** CORE IMPLEMENTED / DEPLOYED — NOT OPERATIONALLY ENABLED.
