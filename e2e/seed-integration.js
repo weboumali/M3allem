@@ -70,6 +70,7 @@ async function main() {
     }
     await db.query('commit');
 
+    process.stdout.write(`::add-mask::${password}\n`);
     fs.appendFileSync(process.env.GITHUB_ENV,
       `M3ALLEM_E2E_EMAIL=${email}\nM3ALLEM_E2E_PASSWORD=${password}\nM3ALLEM_E2E_ARTISAN_ID=${artisanId}\n`);
     process.stdout.write('Seeded isolated local Auth, artisan, two requests and two offers. Credentials were masked from logs.\n');
