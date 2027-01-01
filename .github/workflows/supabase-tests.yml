@@ -121,7 +121,7 @@ jobs:
         with:
           version: 2.122.1
 
-      - name: Start isolated local Supabase stack
+      - name: Start isolated Supabase stack
         run: supabase start
 
       - name: Export local Supabase test credentials
@@ -147,6 +147,54 @@ jobs:
       - name: Run artisan dashboard browser tests
         run: npm run test:e2e
 
-      - name: Stop isolated local Supabase stack
+      - name: Stop local Supabase stack
+        if: always() && steps.setup_supabase_cli.outcome == 'success'
+        run: supabase stop --no-backup
+
+  concurrency-load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Supabase CLI
+        id: setup_supabase_cli
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+
+      - name: Start isolated Supabase stack
+        run: supabase start
+
+      - name: Export local database URL
+        shell: bash
+        run: |
+          eval "$(supabase status -o env)"
+          echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
+
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run P1-A concurrency and dispatch burst tests
+        run: |
+          set -o pipefail
+          CONCURRENCY_REQUESTS=32 CONCURRENCY_ARTISANS=8 CONCURRENCY_ROUNDS=3 npm run test:concurrency 2>&1 | tee p1a-concurrency-report.txt
+
+      - name: Upload concurrency report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1a-concurrency-report
+          path: p1a-concurrency-report.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop isolated Supabase stack
         if: always() && steps.setup_supabase_cli.outcome == 'success'
         run: supabase stop --no-backup
