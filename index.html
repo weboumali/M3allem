@@ -969,9 +969,6 @@
                 <p class="text-lg text-slate-600">
                     أدخل بياناتك واختر تخصصك والمدينة والأحياء التي تستطيع تقديم الخدمة فيها. إنشاء الملف لا يعني اعتماد الحساب تلقائياً.
                 </p>
-                <div class="mt-4">
-                    <span class="preview-badge"><i class="fas fa-eye"></i> معاينة واجهة — لا يتم إرسال بيانات فعلية</span>
-                </div>
             </div>
 
             <div class="bg-white border-2 border-slate-200 rounded-3xl p-6 md:p-8 shadow-lg reveal">
@@ -1653,20 +1650,6 @@
                 <p class="text-sm leading-relaxed mb-4 text-slate-400">
                     نساعدك على إرسال طلب خدمة ومتابعة حالته. لا رسوم على العميل، وتتفق مع الحرفي مباشرة على ثمن الخدمة وطريقة الدفع.
                 </p>
-                <div class="flex gap-3 justify-center md:justify-start">
-                    <a href="#" aria-label="فيسبوك" class="w-9 h-9 bg-slate-800 hover:bg-primary-600 rounded-lg flex items-center justify-center transition">
-                        <i class="fab fa-facebook-f"></i>
-                    </a>
-                    <a href="#" aria-label="إنستغرام" class="w-9 h-9 bg-slate-800 hover:bg-primary-600 rounded-lg flex items-center justify-center transition">
-                        <i class="fab fa-instagram"></i>
-                    </a>
-                    <a href="#" aria-label="لينكدإن" class="w-9 h-9 bg-slate-800 hover:bg-primary-600 rounded-lg flex items-center justify-center transition">
-                        <i class="fab fa-linkedin-in"></i>
-                    </a>
-                    <a href="https://wa.me/212600000000" aria-label="واتساب" class="w-9 h-9 bg-slate-800 hover:bg-primary-600 rounded-lg flex items-center justify-center transition">
-                        <i class="fab fa-whatsapp"></i>
-                    </a>
-                </div>
             </div>
 
             <div class="text-center md:text-right">
@@ -2638,7 +2621,7 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
         errorDiv.textContent = messages[err.message] || 'تعذر تأكيد حفظ الطلب. يمكنك إعادة المحاولة بأمان؛ لن يتكرر الطلب عند استخدام الرمز نفسه.';
         errorDiv.classList.remove('hidden');
     } finally {
-        submitText.textContent = 'تأكيد الطلب';
+        submitText.textContent = 'إرسال الطلب';
         spinner.classList.add('hidden');
         submitBtn.disabled = false;
     }
