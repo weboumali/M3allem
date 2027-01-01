@@ -13,7 +13,7 @@ This register tracks gaps identified by the initial Production Readiness Assessm
 
 ## Latest evidence pointer
 
-The latest hosted recheck is recorded in [docs/29_hosted_verification_addendum.md](29_hosted_verification_addendum.md). P1-C remains unverified end-to-end because the hosted Auth user count is zero; RLS/grants hardening is applied. P2-A remains incomplete because no notification worker is deployed. P1-A repeated CI assertions passed in Run 84.
+The latest hosted recheck is recorded in [docs/29_hosted_verification_addendum.md](29_hosted_verification_addendum.md). P1-C remains unverified end-to-end because the hosted Auth user count is zero; RLS/grants hardening is applied. P2-A worker core is being implemented in PR #23; provider delivery remains disabled and no hosted worker is deployed. P1-A repeated CI assertions passed in Run 84.
 
 ## Gap register
 
@@ -28,7 +28,7 @@ The latest hosted recheck is recorded in [docs/29_hosted_verification_addendum.m
 | PRA-07 | Establish backup/PITR configuration and perform a documented isolated restore drill | P0 | Open | Backup configuration evidence, restore log, integrity checks, measured RPO/RTO |
 | PRA-08 | Establish operational monitoring, actionable alerts and incident runbooks | P0 | Open | Dashboards/alerts for DB, Auth, Edge Functions, cron, queue and provider errors; alert test and on-call procedure |
 | PRA-09 | Independent security review and remediation of critical/high findings | P0 | Open | Independent report, remediation PRs, retest evidence and explicit residual-risk acceptance |
-| PRA-10 | Implement notification worker with atomic claim, idempotency, retry/backoff, terminal failures and metrics | P1 | Not evidenced as complete | Integration tests with simulated provider, duplicate/concurrent job tests, retry/dead-letter tests and delivery telemetry |
+| PRA-10 | Implement notification worker with atomic claim, idempotency, retry/backoff, terminal failures and metrics | P1 | PARTIAL — source PR in progress; provider disabled | CI pgTAP lifecycle/concurrency tests; deploy worker, approve Meta Arabic template, schedule safely, add telemetry and verify test-recipient delivery |
 | PRA-11 | Validate WhatsApp OTP with real provider and Supabase Auth hook configuration | P1 | Integration deployed; live validation unproven | Test phone delivery and verification; expiry/resend/rate-limit/provider-failure evidence; approved template/config validation |
 | PRA-12 | Review duplicate active-assignment partial indexes | P2 | Duplicate definitions observed | Migration history reviewed; safe cleanup migration and regression tests if redundant |
 | PRA-13 | Broaden production-like concurrency/load and failure testing | P1 | PARTIAL — Run 84 repeated CI PASS | Run 84: three cycles, 32/32 dispatch, one-open-offer constraint, sequential FIFO; still needs production-like load envelope, contention fairness/starvation, failure injection and explicit SLO thresholds |
