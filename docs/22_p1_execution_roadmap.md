@@ -20,7 +20,7 @@
 |---|---|---|---|
 | P1-A — Concurrency & Load | إثبات سلامة dispatch وقبول العروض تحت التزامن، وقياس حد أداء أولي | NOT VERIFIED | اختبارات سباق متعددة الجلسات ناجحة + invariants DB + تقرير حمل |
 | P1-B — Customer Journey | إكمال إنشاء الطلب، التأكيد، واسترجاع/متابعة حالة الطلب للعميل | PARTIAL / NOT VERIFIED | رحلة E2E كاملة من عميل جديد إلى تتبع الطلب دون كشف تفاصيل داخلية |
-| P1-C — Admin Console | إدارة الحرفيين والطلبات والنزاعات عبر واجهة مقيدة | IN PROGRESS — security contract established | E2E للأدوار والصلاحيات والعمليات وسجل التدقيق |
+| P1-C — Admin Console | إدارة الحرفيين والطلبات والنزاعات عبر واجهة مقيدة | IN PROGRESS — first implementation ready for CI | E2E للأدوار والصلاحيات والعمليات وسجل التدقيق |
 
 ---
 
