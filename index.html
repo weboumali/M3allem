@@ -2224,7 +2224,12 @@ document.getElementById('artisanDashboardRefreshBtn')?.addEventListener('click',
 document.getElementById('artisanDashboardSignOutBtn')?.addEventListener('click', async () => {
     if (!supabaseClient) return;
     const { error } = await supabaseClient.auth.signOut();
-    if (error) setArtisanDashboardMessage('تعذر تسجيل الخروج. حاول مرة أخرى.', 'error');
+    if (error) {
+        setArtisanDashboardMessage('تعذر تسجيل الخروج. حاول مرة أخرى.', 'error');
+        return;
+    }
+    resetArtisanAuthUi();
+    setArtisanAuthMessage('تم تسجيل الخروج.', 'success');
 });
 
 function resetArtisanAuthUi() {
