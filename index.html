@@ -1774,8 +1774,8 @@
 // 1. SUPABASE — explicit configuration; preview fails closed
 // ============================================
 // Public anon/publishable key only. Never place a service-role key here.
-const SUPABASE_URL = 'https://svmmvvpnsldkaezkiztr.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_XuG3wbn-8I-rlsdEqNcf8Q_rPS-c4UC';
+const SUPABASE_URL = window.__M3ALLEM_SUPABASE_CONFIG__?.url || 'https://svmmvvpnsldkaezkiztr.supabase.co';
+const SUPABASE_ANON_KEY = window.__M3ALLEM_SUPABASE_CONFIG__?.anonKey || 'sb_publishable_XuG3wbn-8I-rlsdEqNcf8Q_rPS-c4UC';
 
 const SUPABASE_CONFIGURED =
     /^https:\/\/[^.]+\.supabase\.co$/.test(SUPABASE_URL) &&
