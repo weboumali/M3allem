@@ -56,7 +56,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check notification Edge Function
-        run: deno check supabase/functions/notification-worker/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/notification-worker/index.ts
       - name: Check inline JavaScript and duplicate HTML IDs
         run: |
           python - <<'PY'
