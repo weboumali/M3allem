@@ -34,7 +34,7 @@ DECLARE
   v_request_id uuid;
 BEGIN
   IF p_customer_name IS NULL OR length(btrim(p_customer_name)) NOT BETWEEN 2 AND 120
-     OR p_customer_phone_e164 IS NULL OR p_customer_phone_e164 !~ '^\\+[1-9][0-9]{7,14}$'
+     OR p_customer_phone_e164 IS NULL OR p_customer_phone_e164 !~ '^\+[1-9][0-9]{7,14}$'
      OR p_description IS NULL OR length(btrim(p_description)) NOT BETWEEN 10 AND 3000
      OR p_tracking_token IS NULL OR p_tracking_token !~ '^[a-f0-9]{64}$'
      OR p_trade_id IS NULL OR p_city_id IS NULL OR p_neighborhood_id IS NULL THEN
