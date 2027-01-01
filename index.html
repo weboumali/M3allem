@@ -2030,7 +2030,7 @@ function renderArtisanDashboard(data) {
     offersBox.replaceChildren();
     const offers = Array.isArray(data.offers) ? data.offers : [];
     if (!offers.length) {
-        offersBox.appendChild(dashboardNode('p', 'rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500', 'لا توجد عروض أو سجلات عروض لعرضها حالياً.'));
+        offersBox.appendChild(dashboardNode('p', 'rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500', 'لا توجد عروض أو سجلات عروض حالياً.'));
     }
     offers.forEach(offer => {
         const card = dashboardNode('article', 'rounded-2xl border border-slate-200 bg-white p-5');
@@ -2041,7 +2041,7 @@ function renderArtisanDashboard(data) {
         card.appendChild(heading);
         card.appendChild(dashboardNode('p', 'text-sm text-slate-800 leading-7', offer.request_description || 'لا يوجد وصف متاح.'));
         card.appendChild(dashboardNode('p', 'text-xs text-slate-500 mt-3', [offer.neighborhood_name, offer.city_name].filter(Boolean).join('، ') || 'المنطقة غير محددة'));
-        card.appendChild(dashboardNode('p', 'text-xs text-slate-500 mt-1', 'وصل: ' + formatDashboardDate(offer.offered_at) + ' · ينتهي: ' + formatDashboardDate(offer.expires_at)));
+        card.appendChild(dashboardNode('p', 'text-xs text-slate-500 mt-1', 'وصل العرض: ' + formatDashboardDate(offer.offered_at) + ' · آخر موعد للرد: ' + formatDashboardDate(offer.expires_at)));
         if (offer.display_status === 'offered' && new Date(offer.expires_at).getTime() > Date.now()) {
             const actions = dashboardNode('div', 'grid grid-cols-2 gap-2 mt-4');
             const accept = dashboardNode('button', 'rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 text-sm', 'قبول العرض');
@@ -2094,7 +2094,7 @@ function renderArtisanDashboard(data) {
     const coverage = Array.isArray(data.coverage) ? data.coverage : [];
     if (!coverage.length) {
         const baseCity = artisan.city?.name_ar || 'مدينتك الأساسية';
-        coverageBox.appendChild(dashboardNode('p', 'text-sm text-slate-600', 'التغطية الفعلية حالياً تشمل كامل ' + baseCity + ' وفق التوافق القديم. عند تحديد أحياء، ستقتصر الطلبات على الأحياء التي تختارها.'));
+        coverageBox.appendChild(dashboardNode('p', 'text-sm text-slate-600', 'تشمل مناطق عملك حالياً كامل ' + baseCity + '. يمكنك تحديد أحياء معينة لتخصيص مناطق عملك.'));
     } else {
         const grouped = new Map();
         coverage.forEach(area => {
@@ -2113,7 +2113,7 @@ function renderArtisanDashboard(data) {
 async function loadArtisanDashboard() {
     if (!supabaseClient || !currentArtisanId) return;
     const refresh = document.getElementById('artisanDashboardRefreshBtn');
-    if (refresh) { refresh.disabled = true; refresh.textContent = 'جارٍ التحديث...'; }
+    if (refresh) { refresh.disabled = true; refresh.textContent = 'جارٍ تحديث البيانات...'; }
     setArtisanDashboardMessage('جارٍ تحميل بيانات لوحة التشغيل...');
     try {
         const { data, error } = await supabaseClient.rpc('get_my_artisan_dashboard');
@@ -2123,7 +2123,7 @@ async function loadArtisanDashboard() {
     } catch (error) {
         console.error('تعذر تحميل لوحة الحرفي:', error);
         document.getElementById('artisanDashboardContent').classList.add('hidden');
-        setArtisanDashboardMessage('تعذر تحميل بيانات لوحة التشغيل من الخادم. لم نعرض بيانات تجريبية؛ يرجى إعادة المحاولة.', 'error');
+        setArtisanDashboardMessage('تعذر تحميل بيانات حسابك حالياً. لم نعرض بيانات غير مؤكدة. حدّث البيانات وحاول مرة أخرى.', 'error');
     } finally {
         if (refresh) { refresh.disabled = false; refresh.innerHTML = '<i class="fas fa-rotate ml-1"></i> تحديث البيانات'; }
     }
@@ -2151,7 +2151,7 @@ async function handleArtisanOfferAction(offerId, action, acceptButton, rejectBut
             : { p_offer_id: offerId };
         const { error } = await supabaseClient.rpc(rpc, args);
         if (error) throw error;
-        setArtisanDashboardMessage(action === 'accept' ? 'أكد الخادم قبول العرض.' : 'أكد الخادم رفض العرض.', 'success');
+        setArtisanDashboardMessage(action === 'accept' ? 'تم تسجيل قبولك للعرض.' : 'تم تسجيل رفضك للعرض.', 'success');
         await loadArtisanDashboard();
     } catch (error) {
         console.error('تعذر تنفيذ قرار العرض:', error);
@@ -2165,18 +2165,18 @@ async function handleArtisanOfferAction(offerId, action, acceptButton, rejectBut
 
 async function handleArtisanAssignmentStatus(assignmentId, nextStatus, button) {
     button.disabled = true;
-    button.textContent = 'جارٍ حفظ الحالة...';
+    button.textContent = 'جارٍ تحديث حالة الطلب...';
     try {
         const { error } = await supabaseClient.rpc('update_assignment_status', {
             p_assignment_id: assignmentId,
             p_new_status: nextStatus
         });
         if (error) throw error;
-        setArtisanDashboardMessage('تم تأكيد تحديث حالة الطلب من الخادم.', 'success');
+        setArtisanDashboardMessage('تم تحديث حالة الطلب.', 'success');
         await loadArtisanDashboard();
     } catch (error) {
         console.error('تعذر تحديث حالة الطلب:', error);
-        setArtisanDashboardMessage('تعذر تحديث حالة الطلب. لم نغيّر الحالة محلياً؛ أعد تحميل البيانات وحاول مجدداً.', 'error');
+        setArtisanDashboardMessage('تعذر تحديث حالة الطلب. لم تتغير الحالة. حدّث البيانات وحاول مرة أخرى.', 'error');
         await loadArtisanDashboard();
     } finally {
         button.disabled = false;
