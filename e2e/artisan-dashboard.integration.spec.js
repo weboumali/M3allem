@@ -1,12 +1,15 @@
 const { test, expect } = require('@playwright/test');
+const { Client } = require('pg');
 
 const localUrl = process.env.API_URL;
 const anonKey = process.env.ANON_KEY;
 const phone = process.env.M3ALLEM_E2E_PHONE;
 const password = process.env.M3ALLEM_E2E_PASSWORD;
+const dbUrl = process.env.DB_URL;
+const artisanId = process.env.M3ALLEM_E2E_ARTISAN_ID;
 
 test.beforeEach(async ({ page }) => {
-  if (!localUrl || !anonKey || !phone || !password) {
+  if (!localUrl || !anonKey || !phone || !password || !dbUrl || !artisanId) {
     throw new Error('Local Supabase integration environment is incomplete.');
   }
   await page.addInitScript(({ url, key }) => {
@@ -66,4 +69,31 @@ test('real Auth, RLS, RPC offer lifecycle, PII boundary and assignment status', 
   await expect(page.locator('#artisanStatOffers')).toHaveText('0');
   await expect(page.locator('#artisanDashboardOffers')).toContainText('مرفوض');
   await expect(page.locator('#artisanStatFreeLeads')).toHaveText('4');
+
+  const db = new Client({ connectionString: dbUrl });
+  await db.connect();
+  try {
+    const verification = await db.query(
+      `select
+         (select count(*)::int from public.financial_ledger
+           where artisan_id=$1 and event_type='free_lead_consumed') as free_events,
+         (select free_leads_remaining from public.artisans where id=$1) as quota_remaining,
+         (select count(*)::int from public.assignments
+           where artisan_id=$1 and status='completed') as completed_assignments,
+         (select count(*)::int from public.lead_offers
+           where artisan_id=$1 and status='rejected') as rejected_offers,
+         (select count(*)::int from public.financial_ledger
+           where artisan_id=$1 and event_type='paid_lead_simulated') as simulated_paid_events`,
+      [artisanId]
+    );
+    expect(verification.rows[0]).toEqual({
+      free_events: 1,
+      quota_remaining: 4,
+      completed_assignments: 1,
+      rejected_offers: 1,
+      simulated_paid_events: 0
+    });
+  } finally {
+    await db.end();
+  }
 });
