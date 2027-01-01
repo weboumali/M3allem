@@ -1,2 +1,8 @@
+# Local Auth settings for deterministic integration tests.
+# Production phone OTP delivery remains configured in the hosted Supabase project.
+[auth.sms]
+enable_signup = true
+enable_confirmations = false
+
 [functions.whatsapp-auth-hook]
 verify_jwt = false
