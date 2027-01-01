@@ -79,7 +79,7 @@ CREATE TABLE public.requests (
   status text NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending','verified','offered','accepted','assigned','in_progress','completed','rejected','expired','reassigned','cancelled','unassigned')),
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE public.lead_offers (
