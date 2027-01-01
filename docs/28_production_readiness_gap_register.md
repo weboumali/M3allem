@@ -13,14 +13,14 @@ This register tracks gaps identified by the initial Production Readiness Assessm
 
 ## Latest evidence pointer
 
-The latest hosted recheck is recorded in [docs/29_hosted_verification_addendum.md](29_hosted_verification_addendum.md). P1-C remains unverified end-to-end because the hosted Auth user count was zero at inspection; P2-A remains incomplete because no notification worker is deployed.
+The latest hosted recheck is recorded in [docs/29_hosted_verification_addendum.md](29_hosted_verification_addendum.md). P1-C remains unverified end-to-end because the hosted Auth user count is zero; RLS/grants hardening is applied. P2-A remains incomplete because no notification worker is deployed. P1-A repeated CI assertions passed in Run 84.
 
 ## Gap register
 
 | ID | Gap / required outcome | Priority | Current status | Closure evidence |
 |---|---|---:|---|---|
-| PRA-01 | Reconcile docs with hosted state: admin migration is recorded as applied and `admin-api` is ACTIVE, contrary to earlier notes | P0 | Open | Reviewed deployment inventory, timestamped evidence, corrected docs and migration/deploy ownership |
-| PRA-02 | Fully review admin membership table grants, schema access, RLS posture and ownership | P0 | Open | SQL privilege/policy audit; documented intended access; negative tests for anon and ordinary authenticated users |
+| PRA-01 | Reconcile docs with hosted state: admin migration is recorded as applied and `admin-api` is ACTIVE, contrary to earlier notes | P0 | CLOSED | PR #19 and docs/29 reconcile hosted migration, function and Auth evidence |
+| PRA-02 | Fully review admin membership table grants, schema access, RLS posture and ownership | P0 | CLOSED FOR TABLE ACCESS | Hosted SQL confirms RLS enabled, no anon/authenticated table SELECT, service_role SELECT only; no-policy deny-by-default is intentional and documented |
 | PRA-03 | Verify hosted JWT claims and admin membership behavior for confirmed, unconfirmed, missing, disabled and non-admin accounts | P0 | Open | Automated integration tests against a safe test environment and verified claim evidence |
 | PRA-04 | Review private admin mutation functions for actor trust, atomicity, audit/history writes and replay safety | P0 | Open | Function definitions reviewed; transaction tests prove state and audit/history are committed or rolled back together |
 | PRA-05 | Prove Admin API denies unauthorized access and protects customer PII | P0 | Open | E2E/API tests for no token, invalid token, non-admin, unverified user, disabled membership and allowed admin; response projection review |
@@ -31,7 +31,7 @@ The latest hosted recheck is recorded in [docs/29_hosted_verification_addendum.m
 | PRA-10 | Implement notification worker with atomic claim, idempotency, retry/backoff, terminal failures and metrics | P1 | Not evidenced as complete | Integration tests with simulated provider, duplicate/concurrent job tests, retry/dead-letter tests and delivery telemetry |
 | PRA-11 | Validate WhatsApp OTP with real provider and Supabase Auth hook configuration | P1 | Integration deployed; live validation unproven | Test phone delivery and verification; expiry/resend/rate-limit/provider-failure evidence; approved template/config validation |
 | PRA-12 | Review duplicate active-assignment partial indexes | P2 | Duplicate definitions observed | Migration history reviewed; safe cleanup migration and regression tests if redundant |
-| PRA-13 | Broaden production-like concurrency/load and failure testing | P1 | Three isolated CI runs PASS (Run 76); two-offer/same-request and FIFO/no-lost-request assertions remain open | Reproducible load profile, complete concurrency assertions, latency/error thresholds and run artifacts |
+| PRA-13 | Broaden production-like concurrency/load and failure testing | P1 | PARTIAL — Run 84 repeated CI PASS | Run 84: three cycles, 32/32 dispatch, one-open-offer constraint, sequential FIFO; still needs production-like load envelope, contention fairness/starvation, failure injection and explicit SLO thresholds |
 
 ## Dependencies and sequencing
 
