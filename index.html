@@ -2246,7 +2246,7 @@ document.getElementById('artisanVerifyOtpBtn').addEventListener('click', async (
             type: 'sms'
         });
         if (error) throw error;
-        if (!data.user || !data.session || data.user.phone !== artisanOtpPhone) {
+        if (!data.user || !data.session || normalizeMoroccanPhone(data.user.phone) !== artisanOtpPhone) {
             throw new Error('OTP_SESSION_PHONE_MISMATCH');
         }
         setArtisanAuthMessage('تم تأكيد رقم الهاتف.', 'success');
@@ -2772,7 +2772,7 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
         return;
     }
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-    if (userError || !user || !artisanOtpPhone || user.phone !== artisanOtpPhone) {
+    if (userError || !user || !artisanOtpPhone || normalizeMoroccanPhone(user.phone) !== artisanOtpPhone) {
         errorDiv.textContent = 'يجب تأكيد رقم الهاتف قبل إرسال ملف الحرفي.';
         errorDiv.classList.remove('hidden');
         return;
