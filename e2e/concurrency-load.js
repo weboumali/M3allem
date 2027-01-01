@@ -82,8 +82,15 @@ async function main() {
         "insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values($1,'authenticated','authenticated',$2,'',now(),'{}','{}',now(),now())",
         [userId,'p1a-'+tag+'-'+i+'@example.invalid']
       );
-      await c.query('insert into public.profiles(id,full_name,phone_e164) values($1,$2,$3)',
-        [userId,'P1A artisan '+i,phone]);
+      // Auth may create the profile through the project's auth.users trigger.
+      // Match the integration seed's idempotent upsert to avoid profiles_pkey races.
+      await c.query(
+        `insert into public.profiles(id,full_name,phone_e164) values($1,$2,$3)
+         on conflict (id) do update
+           set full_name = excluded.full_name,
+               phone_e164 = excluded.phone_e164`,
+        [userId,'P1A artisan '+i,phone]
+      );
       const artisanId = (await c.query(
         "insert into public.artisans(user_id,trade_id,city_id,display_name,status,free_leads_remaining,created_at) values($1,$2,$3,$4,'approved',5,clock_timestamp()+($5::int*interval '1 second')) returning id",
         [userId,tradeId,cityId,'P1A artisan '+i,i]
