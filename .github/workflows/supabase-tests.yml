@@ -31,9 +31,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Supabase CLI
+        id: setup_supabase_cli
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.122.1
 
       - name: Start local Supabase stack
         run: supabase start
@@ -42,7 +43,7 @@ jobs:
         run: supabase test db
 
       - name: Stop local Supabase stack
-        if: always()
+        if: always() && steps.setup_supabase_cli.outcome == 'success'
         run: supabase stop --no-backup
 
   frontend-syntax:
@@ -115,9 +116,10 @@ jobs:
           node-version: 22
 
       - name: Install Supabase CLI
+        id: setup_supabase_cli
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.122.1
 
       - name: Start isolated local Supabase stack
         run: supabase start
@@ -146,5 +148,5 @@ jobs:
         run: npm run test:e2e
 
       - name: Stop isolated local Supabase stack
-        if: always()
+        if: always() && steps.setup_supabase_cli.outcome == 'success'
         run: supabase stop --no-backup
