@@ -25,7 +25,7 @@
 - يوجد صف عضوية إدارية نشطة واحد، لكن استعلام `auth.users` أعاد صفر حسابات وقت الفحص.
 - لذلك لا يوجد إثبات دخول إداري حقيقي حتى الآن. لا تنشئ حساباً أو تمنح صلاحية تلقائياً؛ يلزم وجود حساب Auth مقصود ومؤكد ثم اختبار دخوله.
 - anon لا يملك USAGE على `app_private` أو SELECT على جدول العضويات. authenticated لديه USAGE على schema لكنه لا يملك SELECT أو INSERT على الجدول. service_role يملك SELECT.
-- RLS غير مفعّل على جدول العضويات؛ سجّل كتحسين دفاع متعدد الطبقات، ولا تغيّره قبل اختبار وصول دالة التفويض.
+- **تصحيح مستضاف:** migration `20270101140000_p1c_admin_membership_rls_and_auth_confirmation.sql` مطبقة؛ RLS مفعّل على جدول العضويات بلا policies عمداً (deny-by-default). لا يملك anon أو authenticated قراءة مباشرة للجدول؛ service_role فقط يملك SELECT. لا تضف policy عامة لإزالة تنبيه `rls_enabled_no_policy`.
 - الدالتان العامتان `review_artisan` و`resolve_dispute` wrappers غير SECURITY DEFINER وتنفيذهما محصور في service_role؛ التنفيذ الداخلي يقفل السجل ويكتب سجل الحالة/التدقيق ضمن المعاملة ذاتها.
 
 ## الاختبارات المتبقية
@@ -37,3 +37,7 @@
 
 ## التفعيل والقرار
 الوظيفة منشورة بالفعل، لكن نشرها لا يعني أن رحلة الإدارة جاهزة. تبقى P1-C **IMPLEMENTED / DEPLOYED — NOT VERIFIED END-TO-END** إلى حين إغلاق الاختبارات أعلاه. راجع [ملحق التحقق المستضاف](29_hosted_verification_addendum.md) للتفاصيل والأدلة الحالية.
+
+## تصحيح الحالة المستضافة — 2027-01-01
+
+الفقرة السابقة التي وصفت RLS بأنه غير مفعّل أصبحت تاريخية ومتجاوزة. الحالة الحالية مثبتة في [ملحق التحقق المستضاف](29_hosted_verification_addendum.md): RLS مفعّل على app_private.admin_memberships بلا policies عمداً، مع منع القراءة المباشرة عن anon/authenticated. هذا لا يغلق P1-C؛ ما زالت اختبارات التفويض بسياقات JWT حقيقية ودخول مدير Auth مؤكد واختبارات حماية PII مطلوبة.
