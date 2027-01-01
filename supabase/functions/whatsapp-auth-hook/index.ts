@@ -30,11 +30,11 @@ Deno.serve(async (req: Request) => {
   const hookSecret = Deno.env.get("SEND_SMS_HOOK_SECRET");
   const accessToken = Deno.env.get("WHATSAPP_ACCESS_TOKEN");
   const phoneNumberId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID");
-  const templateName = Deno.env.get("WHATSAPP_TEMPLATE_NAME") ?? "m3allem_login_code";
-  const templateLanguage = Deno.env.get("WHATSAPP_TEMPLATE_LANGUAGE") ?? "en_US";
+  const templateName = Deno.env.get("WHATSAPP_TEMPLATE_NAME")?.trim();
+  const templateLanguage = Deno.env.get("WHATSAPP_TEMPLATE_LANGUAGE")?.trim();
   const graphVersion = Deno.env.get("WHATSAPP_GRAPH_API_VERSION") ?? "v27.0";
 
-  if (!hookSecret || !accessToken || !phoneNumberId) {
+  if (!hookSecret || !accessToken || !phoneNumberId || !templateName || !templateLanguage) {
     console.error("WhatsApp Auth Hook is missing required server secrets");
     return json({ error: "provider_not_configured" }, 503);
   }
