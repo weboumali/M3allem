@@ -39,28 +39,13 @@ async function privileged(sql, params) {
   try { const r = await c.query(sql, params); return r.rows[0]; }
   finally { await c.end(); }
 }
+// The harness writes accepted-offer events to an append-only financial ledger.
+// Those rows intentionally cannot be deleted, and their foreign keys protect the
+// associated request/offer/artisan fixtures. Do not bypass the ledger trigger or
+// mutate audit history for test cleanup. CI runs against a disposable local stack
+// and tears the entire stack down after this process exits.
 async function cleanup() {
-  const c = await connect();
-  try {
-    await c.query('begin');
-    if (ids.requests.length) {
-      await c.query('delete from public.assignments where request_id=any($1::uuid[])', [ids.requests]);
-      await c.query('delete from public.financial_ledger where request_id=any($1::uuid[])', [ids.requests]);
-      await c.query("delete from public.notification_jobs where payload->>'request_id'=any($1::text[])", [ids.requests]);
-      await c.query('delete from public.request_status_history where request_id=any($1::uuid[])', [ids.requests]);
-      await c.query('delete from public.lead_offers where request_id=any($1::uuid[])', [ids.requests]);
-      await c.query('delete from public.requests where id=any($1::uuid[])', [ids.requests]);
-    }
-    if (ids.artisans.length) await c.query('delete from public.artisans where id=any($1::uuid[])', [ids.artisans]);
-    if (ids.users.length) {
-      await c.query('delete from public.profiles where id=any($1::uuid[])', [ids.users]);
-      await c.query('delete from auth.users where id=any($1::uuid[])', [ids.users]);
-    }
-    await c.query('delete from public.trades where slug=$1', ['p1a-'+tag+'-trade']);
-    await c.query('delete from public.cities where slug=$1', ['p1a-'+tag+'-city']);
-    await c.query('commit');
-  } catch (e) { try { await c.query('rollback'); } catch {} throw e; }
-  finally { await c.end(); }
+  process.stdout.write('Cleanup: retained synthetic fixtures in disposable local database; append-only ledger preserved.\\n');
 }
 async function main() {
   const c = await connect();
