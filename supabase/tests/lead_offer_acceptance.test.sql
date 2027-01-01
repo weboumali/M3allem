@@ -25,7 +25,7 @@ VALUES
   'f8300000-0000-4000-8000-000000000001',
   'Acceptance Test Artisan','approved',5),
  ('f8400000-0000-4000-8000-000000000002',
-  'f8100000-0000-4000-8000-000000000002',
+  'f8100000-0000-4000-8000-000000000001',
   'f8200000-0000-4000-8000-000000000001',
   'f8300000-0000-4000-8000-000000000001',
   'Competing Artisan Test','approved',5);
@@ -35,13 +35,9 @@ VALUES ('f8500000-0000-4000-8000-000000000001','Test Customer','+212600000009',
  'f8300000-0000-4000-8000-000000000001',
  'A sufficiently long test request description','offered');
 INSERT INTO public.lead_offers(id,request_id,artisan_id)
-VALUES
- ('f8600000-0000-4000-8000-000000000001',
-  'f8500000-0000-4000-8000-000000000001',
-  'f8400000-0000-4000-8000-000000000001'),
- ('f8600000-0000-4000-8000-000000000002',
-  'f8500000-0000-4000-8000-000000000001',
-  'f8400000-0000-4000-8000-000000000002');
+VALUES ('f8600000-0000-4000-8000-000000000001',
+ 'f8500000-0000-4000-8000-000000000001',
+ 'f8400000-0000-4000-8000-000000000001');
 
 CREATE TEMP TABLE acceptance_test_results(assignment_id uuid);
 GRANT INSERT,SELECT ON acceptance_test_results TO authenticated;
@@ -71,8 +67,16 @@ SELECT is((SELECT count(*)::integer FROM public.assignments
  WHERE offer_id='f8600000-0000-4000-8000-000000000001'),1,
  'only one assignment is created');
 
+-- The open-offer partial unique index allows only one offered record per request.
+-- Once the first offer is accepted, the competing artisan can receive a later
+-- offer record, but the request row is already assigned and must reject acceptance.
+INSERT INTO public.lead_offers(id,request_id,artisan_id)
+VALUES ('f8600000-0000-4000-8000-000000000002',
+ 'f8500000-0000-4000-8000-000000000001',
+ 'f8400000-0000-4000-8000-000000000002');
+
 SET LOCAL ROLE authenticated;
-SET LOCAL request.jwt.claim.sub='f8100000-0000-4000-8000-000000000002';
+SET LOCAL request.jwt.claim.sub='f8100000-0000-4000-8000-000000000001';
 SET LOCAL request.jwt.claim.role='authenticated';
 SELECT throws_ok(
  $$SELECT public.accept_lead_offer(
@@ -81,7 +85,7 @@ SELECT throws_ok(
  )$$,
  '55000',
  'request_not_available',
- 'a competing artisan cannot accept an already assigned request'
+ 'a competing artisan cannot accept an already-assigned request'
 );
 RESET ROLE;
 
