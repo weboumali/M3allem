@@ -52,7 +52,10 @@ async function main() {
     );
     await db.query(
       `insert into public.profiles(id,full_name,phone_e164)
-       values($1,$2,$3)`,
+       values($1,$2,$3)
+       on conflict (id) do update
+         set full_name = excluded.full_name,
+             phone_e164 = excluded.phone_e164`,
       [registrationUserId, 'حساب تسجيل حرفي جديد', registrationPhone]
     );
     const artisan = await db.query(
