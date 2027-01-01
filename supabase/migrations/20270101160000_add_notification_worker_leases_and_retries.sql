@@ -55,7 +55,7 @@ BEGIN
       AND ((j.status='pending' AND j.available_at <= pg_catalog.clock_timestamp())
         OR (j.status='processing' AND j.lease_expires_at <= pg_catalog.clock_timestamp()))
     ORDER BY j.available_at, j.created_at, j.id
-    FOR UPDATE SKIP LOCKED LIMIT p_limit
+    LIMIT p_limit FOR UPDATE SKIP LOCKED
   ),
   claimed AS (
     UPDATE public.notification_jobs j
