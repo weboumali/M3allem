@@ -5,6 +5,9 @@ on:
     paths:
       - "supabase/**"
       - "index.html"
+      - "e2e/**"
+      - "package.json"
+      - "playwright.config.js"
       - ".github/workflows/supabase-tests.yml"
   push:
     branches: [main]
@@ -95,3 +98,24 @@ jobs:
           for file in /tmp/m3allem-inline-*.js; do
             node --check "$file"
           done
+
+  artisan-dashboard-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install browser test dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run artisan dashboard browser tests
+        run: npm run test:e2e
