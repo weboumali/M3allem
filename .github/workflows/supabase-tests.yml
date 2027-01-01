@@ -51,6 +51,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Deno for Edge Function type-checking
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check notification Edge Function
+        run: deno check supabase/functions/notification-worker/index.ts
       - name: Check inline JavaScript and duplicate HTML IDs
         run: |
           python - <<'PY'
