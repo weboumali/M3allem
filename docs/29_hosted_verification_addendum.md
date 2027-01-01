@@ -108,7 +108,7 @@
 - `pg_cron` مثبت ومفعّل، ويوجد job نشط واحد باسم `m3allem-expire-due-lead-offers` يعمل كل دقيقة لاستدعاء `public.expire_due_lead_offers()`.
 - `pg_net` متاح في قائمة الامتدادات لكنه **غير مثبت** حالياً. امتداد Supabase Vault مثبت.
 - `notification_jobs` لا يحتوي على أي jobs وقت الفحص، ولا توجد Edge Function worker منشورة. لا يوجد إرسال أحداث عمل مثبت.
-- نتيجة ذلك: جدولة انتهاء العروض موجودة، لكن جدولة عامل الإشعارات غير موجودة. قبل إعداد cron للـworker، يلزم تثبيت آلية استدعاء موثوقة وتخزين مفتاح الاستدعاء في Vault وفق دليل Supabase الرسمي، وعدم وضع service key في نص SQL أو Git.
+- نتيجة ذلك: جدولة انتهاء العروض موجودة، لكن جدولة عامل الإشعارات غير موجودة. قبل إعداد cron للـworker، يلزم تثبيت آلية استدعاء موثوقة وتخزين مفتاح الاستدعاء في Vault وفق [دليل Supabase لجدولة Edge Functions](https://supabase.com/docs/guides/functions/schedule-functions) و[دليل الأسرار](https://supabase.com/docs/guides/functions/secrets)، وعدم وضع service key في نص SQL أو Git.
 
 ### Supabase Security Advisor
 
