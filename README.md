@@ -1,71 +1,55 @@
-# منصة مركزية لدعم الحرفيين في المغرب
+# منصة M3allem — منصة مركزية لدعم الحرفيين في المغرب
 
-> الاسم التجاري «معلم» مؤقت وقد يتغير. تعتمد المنصة بنية مستقلة عن العلامة التجارية والنطاق؛ راجع [سياسة الهوية والنطاق](docs/30_brand_agnostic_architecture.md).
+> «معلّم» اسم عمل مؤقت؛ العلامة التجارية والنطاق قابلان للتغيير ولا يدخلان في منطق المجال.
 
-منصة مركزية رقمية مستقلة تهدف إلى مساعدة الحرفيين في المغرب، وتحسين وصولهم إلى فرص العمل والخدمات، والمساهمة في دعم القطاعات غير المهيكلة. تربط المنصة العملاء بالحرفيين حسب التخصص والمدينة والحي، مع مسار مستقل للعميل وآخر للحرفي، وقواعد توزيع وتشغيل مركزية في Supabase.
+منصة رقمية تربط العملاء بالحرفيين حسب الخدمة والمدينة والحي. تعتمد قاعدة البيانات والخدمات الخادمية كمصدر للحقيقة، وتفصل بين مسار العميل والحرفي والإدارة.
 
-> **الحالة الحالية:** P1-A اجتاز Run 84 بثلاث دورات تزامن مستقلة، وP1-C منفذ ومنشور لكن لم يُثبت دخول مدير حقيقي أو مسارات التفويض E2E. نواة P2-A مدمجة عبر PR #23، وmigration العامل مطبقة وEdge Function منشورة ACTIVE، لكن الإرسال غير مفعّل ولا توجد جدولة للعامل أو رسالة فعلية. الإطلاق العام ما زال NO-GO إلى حين إغلاق فجوات P0 وP1 ذات الصلة. راجع [حالة التنفيذ](docs/16_implementation_status.md)، [سجل الفجوات](docs/28_production_readiness_gap_register.md)، و[ملحق التحقق المستضاف](docs/29_hosted_verification_addendum.md). راجع [تقييم الجاهزية](docs/27_production_readiness_assessment.md)، [سجل الفجوات](docs/28_production_readiness_gap_register.md)، و[ملحق التحقق المستضاف](docs/29_hosted_verification_addendum.md).
+## ابدأ من المراجع الهندسية
 
-## ابدأ من هنا
+المرجع المركزي الوحيد هو [فهرس النظام](docs/00_SYSTEM_INDEX.md). يحتوي مجلد docs على 12 مرجعاً موضوعياً:
 
-- [دليل الوثائق وفهرسها](docs/README.md)
-- [سياسة الهوية التجارية والنطاق المستقلين عن العلامة](docs/30_brand_agnostic_architecture.md)
-- [القواعد الحاكمة](docs/00_master_rules.md)
-- [نظرة المجال والمنتج](docs/01_domain.md)
-- [قواعد العمل المعتمدة](docs/14_business_rules.md)
-- [البنية المعمارية الموحدة](docs/12_canonical_architecture.md)
-- [حالة التنفيذ الحالية](docs/16_implementation_status.md)
-- [استراتيجية الاختبارات ونتائج CI](docs/15_test_strategy.md)
-- [ملحق التحقق المستضاف لـP1-C وP2-A](docs/29_hosted_verification_addendum.md)
+| # | المرجع | الموضوع |
+|---:|---|---|
+| 00 | [System Index](docs/00_SYSTEM_INDEX.md) | الفهرس والحوكمة |
+| 01 | [Product Domain](docs/01_PRODUCT_DOMAIN.md) | المنتج والكيانات والحالات |
+| 02 | [Business Rules](docs/02_BUSINESS_RULES.md) | قواعد العمل والمال والتوزيع |
+| 03 | [System Architecture](docs/03_SYSTEM_ARCHITECTURE.md) | المعمارية والتدفقات |
+| 04 | [Database & Security](docs/04_DATABASE_SECURITY.md) | Supabase وPostgreSQL والأمن |
+| 05 | [Auth & Integrations](docs/05_AUTH_INTEGRATIONS.md) | Auth وOTP والتكاملات |
+| 06 | [Platform Configuration](docs/06_PLATFORM_CONFIGURATION.md) | GitHub وVercel والدومين والبيئات |
+| 07 | [Frontend Specification](docs/07_FRONTEND_SPECIFICATION.md) | الواجهات والعقود |
+| 08 | [Notifications Operations](docs/08_NOTIFICATIONS_OPERATIONS.md) | طابور الإشعارات والعامل |
+| 09 | [Testing & Verification](docs/09_TESTING_VERIFICATION.md) | CI والاختبارات والأدلة |
+| 10 | [Production Readiness](docs/10_PRODUCTION_READINESS.md) | الجاهزية والفجوات |
+| 11 | [Decisions & Changelog](docs/11_DECISIONS_CHANGELOG.md) | القرارات والتغييرات |
 
-## الحالة التقنية المختصرة
+## حالة الإطلاق
 
-| المجال | الحالة |
-|---|---|
-| قاعدة البيانات | 17 جدول تطبيق؛ RLS على 17/17 من جداول public |
-| قواعد القبول والدفتر | RPC قبول ذري، idempotency، دفتر تجريبي append-only |
-| توزيع الفرص | FIFO، عرض واحد نشط، مهلة 25 دقيقة، إعادة توزيع بعد الرفض/الانتهاء |
-| لوحة الحرفي | واجهة وRead API؛ اختبارات artisan-dashboard-e2e اجتازت Run 59 وRun 60 |
-| مصادقة WhatsApp OTP | Edge Function منشورة؛ التسليم والتحقق الفعلي غير مثبتين |
-| لوحة الإدارة | واجهة وAPI منشورتان؛ دخول المدير الحقيقي والاختبارات السلبية لم يثبتا بعد |
-| إشعارات أحداث العمل | نواة worker مدمجة ومنشورة؛ secrets والقالب والجدولة والتسليم الحقيقي غير مفعّلة |
-| الدفع الحقيقي | خارج النطاق؛ لا تحصيل ولا ديون حقيقية |
+**NO-GO للإطلاق العام** وفق آخر قرار موثق. تم نشر الواجهة على Vercel مع حماية SSO؛ لا تفتح الوصول العام قبل إغلاق بوابات الوثيقة 10. نشر الكود لا يعني اكتمال OTP أو إشعارات WhatsApp أو تفويض الإدارة أو الاستعادة والمراقبة.
 
-## قواعد العمل غير القابلة للتغيير دون قرار موثق
+## بنية المستودع
 
-- خمس فرص مجانية مؤهلة للحرفي المستحق، مرة واحدة.
-- لا تُستهلك الفرصة إلا عند قبول العرض بنجاح.
-- بعد نفاد المجاني، ومن دون اشتراك نشط، يُسجّل حدث تجريبي بقيمة 30 MAD عند القبول فقط.
-- الاشتراك 199 MAD لمدة 30 يوماً؛ لا يمنح أولوية توزيع ولا يضمن فرصاً.
-- لا عمولة على قيمة الخدمة ولا رسوم على العميل.
-- مهلة العرض 25 دقيقة وفق ساعة قاعدة البيانات.
-- الرفض والانتهاء لا يستهلكان حصة ولا ينشئان رسماً.
-- الدفتر المالي محاكاة فقط؛ لا تحصيل فعلي ولا دين واجب التحصيل.
-- النزاعات تخضع لمراجعة إدارية، والتسوية حدث جديد لا حذف للسجل الأصلي.
+- `index.html` — واجهة العميل والحرفي.
+- `admin.html` — واجهة الإدارة الأولية.
+- `supabase/migrations/` — تغييرات المخطط.
+- `supabase/tests/` — اختبارات قاعدة البيانات.
+- `supabase/functions/` — وظائف الخادم.
+- `e2e/` — اختبارات Playwright والتزامن.
+- `.github/workflows/` — CI.
+- `docs/` — 12 مرجعاً هندسياً.
 
-## التقنية والمجلدات
+## أوامر الاختبار
 
-- الواجهة: index.html (RTL).
-- قاعدة البيانات والسياسات والاختبارات: supabase/.
-- Edge Functions: supabase/functions/.
-- اختبارات المتصفح: e2e/ باستخدام Playwright.
-- الأتمتة: .github/workflows/supabase-tests.yml.
-- الوثائق: docs/.
+- `npm run test:e2e`
+- `npm run test:e2e:integration`
+- `npm run test:concurrency`
+- `supabase test db` (بعد بدء Supabase المحلي)
 
-## بيئات التشغيل والأمان
+اختبارات CI تستخدم بيئة محلية معزولة؛ لا توجه اختبارات seed أو الضغط إلى مشروع الإنتاج.
 
-- مشروع Supabase المستضاف هو بيئة البيانات الحية؛ اختبارات CI تستخدم Supabase محلياً مع بيانات مؤقتة ولا تتصل بقاعدة الإنتاج.
-- لا تضع service_role أو أسرار Meta أو توقيع Auth Hook في الواجهة أو Git أو المحادثات.
-- لا تعتبر وجود migration أو RPC أو واجهة دليلاً على نجاح رحلة المستخدم؛ راجع [حالة التنفيذ](docs/16_implementation_status.md) و[نتائج الاختبارات](docs/15_test_strategy.md).
-- لا تنفذ تغييرات مباشرة على بيانات الإنتاج لأغراض الاختبار. استخدم fixtures محلية أو staging معزولة.
+## روابط التشغيل
 
-## الروابط التشغيلية
-
+- [GitHub repository](https://github.com/weboumali/M3allem)
 - [GitHub Actions](https://github.com/weboumali/M3allem/actions)
 - [Supabase project](https://supabase.com/dashboard/project/svmmvvpnsldkaezkiztr)
-
-## Production readiness
-
-- [تقييم جاهزية الإنتاج](docs/27_production_readiness_assessment.md)
-- [سجل فجوات الجاهزية ومعايير الإغلاق](docs/28_production_readiness_gap_register.md)
-- [ملحق التحقق المستضاف](docs/29_hosted_verification_addendum.md)
+- [Vercel project](https://vercel.com/weboumali/m3allem)
