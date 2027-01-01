@@ -35,3 +35,8 @@
 - إذا كشف الاختبار خللاً، لا نغير منطق قاعدة البيانات قبل إضافة حالة إعادة إنتاج واختبار regression.
 
 حتى استكمال CI ومراجعة artifact تبقى بوابة P1-A مفتوحة، ولا تعتبر هذه الإضافة وحدها إثباتاً نهائياً لسلامة التزامن.
+
+
+### Fixture lifecycle
+
+The harness intentionally retains synthetic fixtures in its disposable local Supabase database. Successful accept scenarios append financial-ledger events; the ledger is protected against UPDATE/DELETE and referenced rows use restrictive foreign keys. Cleanup therefore must not delete these fixtures or bypass ledger protections. GitHub Actions stops and discards the entire local Supabase stack after each run. For repeated local runs, reset the local database between runs.
