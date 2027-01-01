@@ -29,19 +29,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Install Supabase CLI
         id: setup_supabase_cli
         uses: supabase/setup-cli@v1
         with:
           version: 2.122.1
-
       - name: Start local Supabase stack
         run: supabase start
-
       - name: Run pgTAP database tests
         run: supabase test db
-
       - name: Stop local Supabase stack
         if: always() && steps.setup_supabase_cli.outcome == 'success'
         run: supabase stop --no-backup
@@ -51,25 +47,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Check inline JavaScript and duplicate HTML IDs
         run: |
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
-
           class Checker(HTMLParser):
               def __init__(self):
                   super().__init__()
                   self.ids = set()
                   self.current = None
                   self.scripts = []
-
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
                   element_id = attrs.get("id")
@@ -81,16 +73,13 @@ jobs:
                       script_type = (attrs.get("type") or "").lower()
                       if not attrs.get("src") and script_type not in ("application/ld+json", "application/json"):
                           self.current = []
-
               def handle_data(self, data):
                   if self.current is not None:
                       self.current.append(data)
-
               def handle_endtag(self, tag):
                   if tag == "script" and self.current is not None:
                       self.scripts.append("".join(self.current))
                       self.current = None
-
           parser = Checker()
           parser.feed(Path("index.html").read_text(encoding="utf-8"))
           if not parser.scripts:
@@ -109,21 +98,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Install Supabase CLI
         id: setup_supabase_cli
         uses: supabase/setup-cli@v1
         with:
           version: 2.122.1
-
       - name: Start isolated Supabase stack
         run: supabase start
-
       - name: Export local Supabase test credentials
         shell: bash
         run: |
@@ -134,19 +119,14 @@ jobs:
             echo "ANON_KEY=$ANON_KEY"
             echo "SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
           } >> "$GITHUB_ENV"
-
       - name: Install browser test dependencies
         run: npm install --no-audit --no-fund
-
       - name: Seed isolated integration fixtures
         run: node e2e/seed-integration.js
-
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-
       - name: Run artisan dashboard browser tests
         run: npm run test:e2e
-
       - name: Stop local Supabase stack
         if: always() && steps.setup_supabase_cli.outcome == 'success'
         run: supabase stop --no-backup
@@ -157,35 +137,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - name: Install Supabase CLI
         id: setup_supabase_cli
         uses: supabase/setup-cli@v1
         with:
           version: 2.122.1
-
       - name: Start isolated Supabase stack
         run: supabase start
-
       - name: Export local database URL
         shell: bash
         run: |
           eval "$(supabase status -o env)"
           echo "DB_URL=$DB_URL" >> "$GITHUB_ENV"
-
       - name: Install test dependencies
         run: npm install --no-audit --no-fund
-
-      - name: Run P1-A concurrency and dispatch burst tests
+      - name: Repeat P1-A concurrency and dispatch burst tests
         run: |
-          set -o pipefail
-          CONCURRENCY_REQUESTS=32 CONCURRENCY_ARTISANS=8 CONCURRENCY_ROUNDS=3 npm run test:concurrency 2>&1 | tee p1a-concurrency-report.txt
-
+          set -euo pipefail
+          for iteration in 1 2 3; do
+            echo "===== P1-A independent run ${iteration}/3 ====="
+            CONCURRENCY_REQUESTS=32 CONCURRENCY_ARTISANS=8 CONCURRENCY_ROUNDS=3 npm run test:concurrency
+          done 2>&1 | tee p1a-concurrency-report.txt
       - name: Upload concurrency report
         if: always()
         uses: actions/upload-artifact@v4
@@ -194,7 +166,6 @@ jobs:
           path: p1a-concurrency-report.txt
           if-no-files-found: ignore
           retention-days: 14
-
       - name: Stop isolated Supabase stack
         if: always() && steps.setup_supabase_cli.outcome == 'success'
         run: supabase stop --no-backup
