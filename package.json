@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "test:e2e": "playwright test --workers=1",
-    "test:e2e:integration": "playwright test e2e/artisan-dashboard.integration.spec.js --workers=1"
+    "test:e2e:integration": "playwright test e2e/artisan-dashboard.integration.spec.js --workers=1",
+    "test:concurrency": "node e2e/concurrency-load.js"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",
