@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة معلّم</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>body{font-family:Tajawal,sans-serif}button:disabled{opacity:.5;cursor:not-allowed}</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+<header class="bg-slate-900 text-white p-4"><div class="max-w-7xl mx-auto flex justify-between items-center"><div><h1 class="font-extrabold text-xl">لوحة إدارة معلّم</h1><p class="text-slate-300 text-sm">وصول إداري موثق — جميع القرارات مسجلة</p></div><button id="logout" class="hidden bg-slate-700 px-4 py-2 rounded-lg">تسجيل الخروج</button></div></header>
+<main class="max-w-7xl mx-auto p-4 md:p-8">
+<section id="login" class="max-w-md mx-auto bg-white rounded-2xl shadow p-6 mt-12">
+<h2 class="text-xl font-bold mb-2">دخول الإدارة</h2><p class="text-slate-500 mb-4 text-sm">استخدم البريد الإداري المعتمد. لن يتم إنشاء حساب جديد.</p>
+<label class="block text-sm mb-1" for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" class="w-full border rounded-lg p-3 mb-3" value="weboumali@gmail.com">
+<button id="send" class="w-full bg-teal-700 text-white rounded-lg p-3 font-bold">إرسال رابط الدخول</button>
+<p id="loginMsg" class="text-sm mt-3" role="status"></p></section>
+<section id="app" class="hidden">
+<div class="flex flex-wrap gap-2 mb-5" id="tabs">
+<button data-tab="artisans" class="tab bg-teal-700 text-white px-4 py-2 rounded-lg">الحرفيون</button>
+<button data-tab="requests" class="tab bg-white px-4 py-2 rounded-lg">الطلبات</button>
+<button data-tab="disputes" class="tab bg-white px-4 py-2 rounded-lg">النزاعات</button>
+<button data-tab="audit" class="tab bg-white px-4 py-2 rounded-lg">سجل التدقيق</button></div>
+<div class="bg-white rounded-xl shadow-sm p-4">
+<div class="flex justify-between items-center mb-4"><h2 id="heading" class="text-xl font-bold">الحرفيون</h2><button id="refresh" class="border px-4 py-2 rounded-lg">تحديث</button></div>
+<p id="notice" class="text-sm text-slate-500 mb-3" aria-live="polite"></p><div id="rows" class="overflow-x-auto"></div>
+<div class="flex justify-between mt-4"><button id="prev" class="border rounded-lg px-4 py-2">السابق</button><span id="page" class="text-sm self-center"></span><button id="next" class="border rounded-lg px-4 py-2">التالي</button></div>
+</div></section>
+</main>
+<script>
+const URL='https://svmmvvpnsldkaezkiztr.supabase.co';
+const KEY='sb_publishable_XuG3wbn-8I-rlsdEqNcf8Q_rPS-c4UC';
+const client=window.supabase.createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+let tab='artisans',offset=0,total=0,session=null;
+const labels={artisans:'الحرفيون',requests:'الطلبات',disputes:'النزاعات',audit:'سجل التدقيق'};
+function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function api(action,body=null){
+ const {data:{session:s}}=await client.auth.getSession();if(!s)throw Error('انتهت الجلسة. سجل الدخول مجدداً.');
+ const response=await fetch(URL+'/functions/v1/admin-api'+(body?'':'?action='+encodeURIComponent(action)+'&limit=25&offset='+offset),{method:body?'POST':'GET',headers:{apikey:KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:body?JSON.stringify({action,...body}):undefined});
+ const result=await response.json();if(!response.ok)throw Error(result.error||'تعذر تنفيذ الطلب');return result;
+}
+async function load(){
+ $('heading').textContent=labels[tab];$('notice').textContent='جارٍ التحميل…';$('rows').innerHTML='';
+ try{const r=await api(tab);total=r.count||0;render(r.data||[]);$('page').textContent=(offset+1)+'–'+Math.min(offset+25,total)+' / '+total;$('prev').disabled=offset===0;$('next').disabled=offset+25>=total;$('notice').textContent='';}
+ catch(e){$('notice').textContent=e.message;}
+}
+function render(items){
+ if(!items.length){$('rows').innerHTML='<p class="p-8 text-center text-slate-500">لا توجد سجلات في هذه الصفحة.</p>';return;}
+ const cols={artisans:['display_name','phone','status','verification_level','created_at'],requests:['request_reference','customer_name','customer_phone_e164','status','created_at'],disputes:['id','status','reason','created_at'],audit:['action_type','target_type','target_id','reason','created_at']}[tab];
+ $('rows').innerHTML='<table class="min-w-full text-sm"><thead><tr>'+cols.map(c=>'<th class="text-right bg-slate-50 p-3">'+esc(c)+'</th>').join('')+(tab==='artisans'||tab==='disputes'?'<th class="p-3">إجراء</th>':'')+'</tr></thead><tbody>'+items.map(row=>'<tr class="border-t">'+cols.map(c=>'<td class="p-3 max-w-xs break-words">'+esc(row[c])+'</td>').join('')+(tab==='artisans'?'<td class="p-3"><button class="text-teal-700 underline" data-review="'+esc(row.id)+'" data-status="'+esc(row.status)+'">مراجعة</button></td>':tab==='disputes'&&['submitted','under_review'].includes(row.status)?'<td class="p-3"><button class="text-teal-700 underline" data-dispute="'+esc(row.id)+'">حسم</button></td>':'<td></td>')+'</tr>').join('')+'</tbody></table>';
+}
+$('rows').addEventListener('click',async e=>{
+ const review=e.target.closest('[data-review]'),dispute=e.target.closest('[data-dispute]');
+ try{
+ if(review){const status=prompt('الحالة الجديدة: approved أو rejected أو suspended');if(!['approved','rejected','suspended'].includes(status))return;const level=prompt('مستوى التحقق: basic أو verified أو unverified','basic');if(!['basic','verified','unverified'].includes(level))return;const reason=prompt('سبب القرار (5 أحرف على الأقل):');if(!reason||reason.trim().length<5)return;if(!confirm('تأكيد قرار مراجعة الحرفي؟'))return;await api('review_artisan',{artisan_id:review.dataset.review,new_status:status,verification_level:level,reason});}
+ if(dispute){const decision=prompt('القرار: approved أو rejected');if(!['approved','rejected'].includes(decision))return;const notes=prompt('ملاحظات القرار (5 أحرف على الأقل):');if(!notes||notes.trim().length<5)return;if(!confirm('تأكيد حسم النزاع؟'))return;await api('resolve_dispute',{dispute_id:dispute.dataset.dispute,decision,notes});}
+ await load();
+ }catch(err){$('notice').textContent=err.message;}
+});
+$('send').onclick=async()=>{const email=$('email').value.trim().toLowerCase();if(email!=='weboumali@gmail.com'){ $('loginMsg').textContent='هذا البريد غير معتمد للدخول الإداري.';return;}$('send').disabled=true;try{const {error}=await client.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+'/admin.html'}});if(error)throw error;$('loginMsg').textContent='إذا كان الحساب موجوداً، سيصلك رابط دخول صالح لجلسة موثقة.';}catch(e){$('loginMsg').textContent=e.message;}finally{$('send').disabled=false;}};
+async function init(){const {data:{session:s}}=await client.auth.getSession();session=s;if(!s)return;try{await api('artisans');$('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');await load();}catch(e){$('loginMsg').textContent=e.message;}}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;offset=0;document.querySelectorAll('.tab').forEach(x=>x.className='tab bg-white px-4 py-2 rounded-lg');b.className='tab bg-teal-700 text-white px-4 py-2 rounded-lg';load();};
+$('refresh').onclick=load;$('prev').onclick=()=>{offset=Math.max(0,offset-25);load();};$('next').onclick=()=>{if(offset+25<total){offset+=25;load();}};
+$('logout').onclick=async()=>{await client.auth.signOut();location.reload();};
+client.auth.onAuthStateChange(()=>{init();});init();
+</script></body></html>
