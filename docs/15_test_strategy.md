@@ -2,7 +2,8 @@
 
 - آخر تحديث: 2027-01-01
 - مصدر التنفيذ الآلي: [GitHub Actions](https://github.com/weboumali/M3allem/actions)
-- التشغيل المرجعي: [53069587708](https://github.com/weboumali/M3allem/actions/runs/53069587708)
+- تشغيل PR #6: [53123472213](https://github.com/weboumali/M3allem/actions/runs/53123472213) — commit `01e47902f9050a4f687fad7ab0f873017801a984`.
+- تشغيل ما بعد الدمج: [53123845297](https://github.com/weboumali/M3allem/actions/runs/53123845297) — merge commit `030dc9047ca754f2a99437bd327ad762d33a762a`.
 
 ## 1. مبادئ الإثبات
 
@@ -55,29 +56,41 @@
 - restore drill ومراقبة cron وEdge Functions.
 - لم تثبت هذه الطبقات بعد.
 
-## 3. نتائج آخر تشغيل موثق
+## 3. نتائج التحقق بعد إغلاق P0
 
-التشغيل `53069587708` على commit `9303a2a2c5aa2d448515ea6c4eceb492a0ced768`:
+### تشغيل PR #6 — Run 59
 
-| Job / الاختبار | النتيجة | الدلالة |
+[53123472213](https://github.com/weboumali/M3allem/actions/runs/53123472213) على commit `01e47902f9050a4f687fad7ab0f873017801a984`:
+
+| Job | النتيجة | الدلالة |
 |---|---|---|
-| frontend-syntax | PASS | فحوص syntax وHTML نجحت |
-| database-tests | PASS | Supabase local stack وpgTAP نجحا |
-| Playwright mock | 4 PASS | تفاعلات لوحة الحرفي الوهمية نجحت |
-| Playwright integration | FAIL | اللوحة بقيت مخفية بعد تسجيل الدخول وإعادة التحميل |
+| `frontend-syntax` | PASS | فحوص JavaScript المضمن وHTML IDs نجحت |
+| `database-tests` | PASS | Supabase المحلي وpgTAP نجحا |
+| `artisan-dashboard-e2e` | PASS | خطوات Supabase المعزول وfixtures وChromium واختبارات المتصفح اكتملت بنجاح |
 
-## 4. تحليل فشل التكامل الحالي
+### تشغيل ما بعد الدمج — Run 60
 
-نجح تجهيز Supabase المحلي وfixtures وإنشاء مستخدم الاختبار عبر البريد الإلكتروني المؤكد. ونجحت خطوة sign-in في الاختبار، لكن بعد reload لم يظهر العنصر `#artisanDashboardContent` ضمن مهلة 15 ثانية.
+[53123845297](https://github.com/weboumali/M3allem/actions/runs/53123845297) على merge commit `030dc9047ca754f2a99437bd327ad762d33a762a`:
 
-هذا الفشل لا يثبت وحده أن RPC أو RLS فشلت؛ الاختبار لم يصل إلى بقية assertions. يلزم فحص:
-1. هل تستعيد الصفحة جلسة Supabase بعد reload؟
-2. هل ينتقل التطبيق إلى وضع الحرفي؟
-3. هل يتم استدعاء `get_my_artisan_dashboard`؟
-4. ما نتيجة RPC وأخطاء Console/Network؟
-5. هل يتطابق ملف الحرفي المزروع مع `auth.uid()` للمستخدم؟
+| Job | النتيجة |
+|---|---|
+| `frontend-syntax` | PASS |
+| `database-tests` | PASS |
+| `artisan-dashboard-e2e` | PASS |
 
-لا تسجل كلمة مرور fixture أو مفاتيح الخدمة أو بيانات اتصال حساسة في السجلات.
+اجتازت الوظائف الثلاث في التشغيلين. يثبت ذلك نجاح مجموعة CI المحددة على Supabase محلي معزول، ولا يثبت وحده جاهزية الإنتاج أو اختبارات الحمل والاستعادة أو الإرسال الخارجي.
+
+## 4. تفسير نطاق النجاح
+
+نجاح `artisan-dashboard-e2e` في Run 59 وRun 60 يغلق الفشل السابق عند انتظار ظهور `#artisanDashboardContent` بعد reload. يبقى التشغيل القديم مرجعاً تاريخياً فقط.
+
+لا يثبت CI تلقائياً:
+- قبولاً متزامناً تحت حمل إنتاجي أو سباقات متعددة الجلسات.
+- إجراء backup/restore موثقاً.
+- مراجعة أمنية مستقلة أو اختبار اختراق.
+- تهيئة Meta/Auth Hook وإرسال WhatsApp OTP حقيقياً.
+- إرسالاً إنتاجياً لعامل `notification_jobs`.
+- تحصيلاً مالياً أو ديناً حقيقياً؛ هذه خارج V1.
 
 ## 5. التشغيل المحلي
 
@@ -99,4 +112,4 @@
 - عدم وجود بيانات اختبار باقية في بيئة مشتركة.
 - توثيق أي اختبارات مستثناة أو غير متاحة.
 
-**الوضع الحالي:** اختبارات قاعدة البيانات وفحوص الواجهة والاختبارات الوهمية اجتازت آخر تشغيل؛ اختبار التكامل الحقيقي لا يزال مفتوحاً.
+**الوضع الحالي:** Run 59 وRun 60 اجتازا jobs الثلاثة: فحص الواجهة، واختبارات قاعدة البيانات، واختبارات لوحة الحرفي E2E. اختبارات التزامن/الحمل والاستعادة والمراجعة الأمنية والتشغيل الفعلي للقنوات الخارجية غير مثبتة.
