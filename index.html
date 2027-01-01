@@ -1043,7 +1043,7 @@
                             <div id="aNeighborhoodOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3" aria-live="polite">
                                 <p class="text-sm text-slate-500">اختر المدينة أولاً لعرض الأحياء.</p>
                             </div>
-                            <p id="aCoverageCount" class="text-xs font-bold text-primary-700 mt-2">لم يتم اختيار أي حي</p>
+                            <p id="aCoverageCount" class="text-xs font-bold text-primary-700 mt-2">لم تختر أي حي بعد.</p>
                         </div>
                     </div>
 
@@ -1371,7 +1371,7 @@
                             <div class="w-10 h-10 bg-purple-600 text-white rounded-xl flex items-center justify-center flex-shrink-0 font-bold">4</div>
                             <div>
                                 <p class="font-bold text-slate-900 text-sm">انتظار الرد</p>
-                                <p class="text-xs text-slate-500">مهلة محددة</p>
+                                <p class="text-xs text-slate-500">مهلة الرد 25 دقيقة</p>
                             </div>
                         </div>
                     </div>
@@ -1965,7 +1965,7 @@ function artisanAssignmentStatusLabel(status) {
         assigned: 'تم الإسناد',
         in_progress: 'قيد التنفيذ',
         completed: 'مكتمل'
-    })[status] || status || 'غير معروف';
+    })[status] || status || 'حالة غير معروفة';
 }
 
 function formatDashboardDate(value) {
@@ -2414,7 +2414,7 @@ async function loadArtisanNeighborhoodOptions(citySlug) {
         checkbox.addEventListener('change', () => {
             const selected = container.querySelectorAll('input[type="checkbox"]:checked').length;
             countLabel.textContent = selected === 0
-                ? 'لم يتم اختيار أي حي'
+                ? 'لم تختر أي حي بعد.'
                 : 'تم اختيار ' + selected + ' من الأحياء';
             if (selected > 20) {
                 checkbox.checked = false;
