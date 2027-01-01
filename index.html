@@ -2368,10 +2368,25 @@ async function restoreArtisanSession() {
 }
 
 supabaseClient?.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT' || !session?.user) {
+    if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !session?.user)) {
         resetArtisanAuthUi();
-    } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
-        setArtisanAuthenticated(session.user);
+        return;
+    }
+
+    // INITIAL_SESSION is emitted after Supabase restores the persisted session
+    // during page startup. Defer application work until the auth callback exits:
+    // Supabase warns against awaiting Supabase calls inside onAuthStateChange.
+    if (
+        session?.user &&
+        (event === 'INITIAL_SESSION' ||
+         event === 'SIGNED_IN' ||
+         event === 'TOKEN_REFRESHED' ||
+         event === 'USER_UPDATED')
+    ) {
+        const user = session.user;
+        queueMicrotask(() => {
+            void setArtisanAuthenticated(user);
+        });
     }
 });
 
