@@ -29,7 +29,7 @@ function constantTimeEqual(left: string, right: string): boolean {
 
 function configured(): boolean {
   return Deno.env.get("NOTIFICATIONS_ENABLED") === "true"
-    && Boolean(Deno.env.get("NOTIFICATION_WORKER_SECRET"))
+    && (Deno.env.get("NOTIFICATION_WORKER_SECRET")?.length ?? 0) >= 32
     && Boolean(Deno.env.get("SUPABASE_URL"))
     && Boolean(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))
     && Boolean(Deno.env.get("WHATSAPP_ACCESS_TOKEN"))
@@ -122,7 +122,7 @@ Deno.serve(async (req: Request) => {
 
   const expectedSecret = Deno.env.get("NOTIFICATION_WORKER_SECRET");
   const suppliedSecret = req.headers.get("x-worker-secret") ?? "";
-  if (!expectedSecret || !constantTimeEqual(suppliedSecret, expectedSecret)) {
+  if (!expectedSecret || expectedSecret.length < 32 || !constantTimeEqual(suppliedSecret, expectedSecret)) {
     return json({ error: "unauthorized" }, 401);
   }
 
