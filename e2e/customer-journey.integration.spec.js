@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 
 test('guest creates a request, receives a secret tracking token, and sees real server status', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('#cCity')).toBeEnabled();
+  await expect.poll(async () => page.locator('#cCity option[value=\"fes\"]').count()).toBe(1);
   await page.locator('#cName').fill('عميل اختبار رحلة العميل');
   await page.locator('#cPhone').fill('0612345678');
   await page.locator('#cService').selectOption({ label: 'السباكة' });
