@@ -118,22 +118,25 @@ async function main() {
     assert(once.assignments===1 && once.ledger===1 && once.quota===4,'same-offer race duplicated assignment, ledger, or quota consumption');
     const acceptRaceMs = Date.now()-t1;
 
-    // Race 2: two different offers for one request. The request lock must serialize
-    // both accepts so exactly one artisan is assigned and charged/consumed.
-    const reqDifferent = await makeRequest('different-offers-same-request','offered');
-    const offerA = await makeOffer(reqDifferent,artisans[0]);
-    const offerB = await makeOffer(reqDifferent,artisans[1]);
-    const differentOffers = await Promise.allSettled([
-      authCall(users[0],'select public.accept_lead_offer($1,$2) as id',[offerA,randomUUID()]),
-      authCall(users[1],'select public.accept_lead_offer($1,$2) as id',[offerB,randomUUID()])
-    ]);
-    const competingState = await privileged(
-      "select (select count(*)::int from public.lead_offers where request_id=$1 and status='accepted') accepted_offers,(select count(*)::int from public.assignments where request_id=$1 and status in ('assigned','in_progress')) active_assignments,(select count(*)::int from public.financial_ledger where request_id=$1) ledger_events,(select free_leads_remaining from public.artisans where id=$2) artisan_a_quota,(select free_leads_remaining from public.artisans where id=$3) artisan_b_quota",
-      [reqDifferent,artisans[0],artisans[1]]
+    // Invariant 2: the canonical dispatch model permits only one open offer per request.
+    // A second concurrent offer is not a valid state to race through acceptance:
+    // the partial unique index must reject it before it can reach the accept RPC.
+    const reqExclusive = await makeRequest('single-open-offer-invariant','offered');
+    const exclusiveOffer = await makeOffer(reqExclusive,artisans[0]);
+    let duplicateOfferBlocked = false;
+    try {
+      await makeOffer(reqExclusive,artisans[1]);
+    } catch (error) {
+      duplicateOfferBlocked = error.code === '23505' &&
+        error.constraint === 'lead_offers_one_open_offer_per_request';
+    }
+    assert(duplicateOfferBlocked,'a second open offer for the same request was not rejected by the unique invariant');
+    const exclusiveState = await privileged(
+      "select count(*) filter(where status='offered')::int open_offers,count(*)::int total_offers from public.lead_offers where request_id=$1",
+      [reqExclusive]
     );
-    assert(differentOffers.filter(x=>x.status==='fulfilled').length===1,'two competing offers for one request did not produce exactly one successful acceptance');
-    assert(competingState.accepted_offers===1 && competingState.active_assignments===1,'two offers for one request created multiple accepted offers or active assignments');
-    assert(competingState.ledger_events===1,'competing offers consumed quota or wrote ledger more than once');
+    assert(exclusiveState.open_offers===1 && exclusiveState.total_offers===1,
+      'request does not retain exactly one open offer after duplicate-offer rejection');
 
     // Race 3: accept versus reject. Exactly one terminal path wins.
     const req2 = await makeRequest('accept-vs-reject','offered');
@@ -224,7 +227,7 @@ async function main() {
     process.stdout.write(JSON.stringify({
       status:'PASS',run_id:tag,requests:REQUESTS,artisans:ARTISANS,rounds:ROUNDS,
       same_offer_acceptance:{assignment_id:accepts[0].id,quota_after:once.quota,ledger_events:once.ledger,elapsed_ms:acceptRaceMs},
-      competing_offers_same_request:competingState,
+      single_open_offer_invariant:{duplicate_offer_blocked:duplicateOfferBlocked,...exclusiveState},
       accept_vs_reject:race,
       accept_vs_expire:expiredState,
       fifo_oldest_artisan:artisans[0],
