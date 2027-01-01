@@ -5,7 +5,6 @@ test.beforeEach(async ({page})=>{
  await page.route('https://fonts.googleapis.com/**',route=>route.abort());
  await page.route('https://fonts.gstatic.com/**',route=>route.abort());
  await page.route('https://cdnjs.cloudflare.com/**',route=>route.abort());
- await page.route('https://cdn.tailwindcss.com/**',route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
 });
 async function openDashboard(page){
  await page.goto('/');
