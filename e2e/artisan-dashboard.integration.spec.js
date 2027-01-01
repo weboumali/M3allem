@@ -35,12 +35,38 @@ async function signInAndOpenDashboard(page) {
   expect(result.error, result.error || 'Supabase Auth sign-in failed').toBeNull();
   expect(result.signedIn).toBe(true);
   await page.reload();
-  const dashboardMessage = page.locator('#artisanDashboardMessage');
+  const dashboardMessage = page.locator('#artisanDashboardStatus');
   try {
     await expect(page.locator('#artisanDashboardContent')).toBeVisible({ timeout: 15000 });
   } catch (error) {
-    const diagnostic = await dashboardMessage.textContent().catch(() => '(dashboard message unavailable)');
-    throw new Error(`Dashboard did not initialize after session restore. UI message: ${diagnostic || '(empty)'}`, { cause: error });
+    const diagnostic = await page.evaluate(async () => {
+      const status = document.querySelector('#artisanDashboardStatus')?.textContent?.trim() || '(empty)';
+      const dashboardHidden = document.querySelector('#artisanDashboardContent')?.classList.contains('hidden') ?? null;
+      let session = null;
+      let sessionError = null;
+      let artisan = null;
+      let artisanError = null;
+      try {
+        const result = await window.supabase.createClient(
+          window.__M3ALLEM_SUPABASE_CONFIG__.url,
+          window.__M3ALLEM_SUPABASE_CONFIG__.anonKey
+        ).auth.getSession();
+        session = result.data.session?.user?.id || null;
+        sessionError = result.error?.message || null;
+      } catch (cause) { sessionError = cause.message; }
+      if (session) {
+        try {
+          const result = await window.supabase.createClient(
+            window.__M3ALLEM_SUPABASE_CONFIG__.url,
+            window.__M3ALLEM_SUPABASE_CONFIG__.anonKey
+          ).from('artisans').select('id,status').eq('user_id', session).maybeSingle();
+          artisan = result.data?.id || null;
+          artisanError = result.error?.message || null;
+        } catch (cause) { artisanError = cause.message; }
+      }
+      return { status, dashboardHidden, sessionUserId: session, sessionError, artisanId: artisan, artisanError };
+    });
+    throw new Error(`Dashboard did not initialize after session restore. Diagnostics: ${JSON.stringify(diagnostic)}`, { cause: error });
   }
   await expect(page.locator('#artisanDashboardWelcome')).toContainText('حرفي اختبار تكاملي');
 }
