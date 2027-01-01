@@ -35,7 +35,13 @@
 | [19_artisan_service_areas](19_artisan_service_areas.md) | تغطية الحرفي | ميزة |
 | [20_artisan_dashboard_read_api](20_artisan_dashboard_read_api.md) | عقد لوحة الحرفي | API |
 | [21_p0_closure_report](21_p0_closure_report.md) | أدلة إغلاق P0 | تقرير إغلاق |
-| [22_p1_execution_roadmap](22_p1_execution_roadmap.md) | مراحل P1 وبوابات القبول | خارطة مرحلية |\n| [24_p1b_customer_journey](24_p1b_customer_journey.md) | تنفيذ رحلة العميل والتتبع الآمن | P1-B |\n| [25_p1c_admin_console_contract](25_p1c_admin_console_contract.md) | عقد لوحة الإدارة والأمن والصلاحيات والتدقيق | P1-C |\n| [26_p1c_admin_console_implementation](26_p1c_admin_console_implementation.md) | تنفيذ أولي للوحة الإدارة وطبقة التفويض | P1-C |
+| [22_p1_execution_roadmap](22_p1_execution_roadmap.md) | مراحل P1 وبوابات القبول | خارطة مرحلية |
+| [24_p1b_customer_journey](24_p1b_customer_journey.md) | تنفيذ رحلة العميل والتتبع الآمن | P1-B |
+| [25_p1c_admin_console_contract](25_p1c_admin_console_contract.md) | عقد لوحة الإدارة والأمن والصلاحيات والتدقيق | P1-C |
+| [26_p1c_admin_console_implementation](26_p1c_admin_console_implementation.md) | تنفيذ أولي للوحة الإدارة وطبقة التفويض | P1-C |
+
+| [27_production_readiness_assessment](27_production_readiness_assessment.md) | تقييم جاهزية الإنتاج والأدلة والقيود | تقرير مرحلي |
+| [28_production_readiness_gap_register](28_production_readiness_gap_register.md) | سجل فجوات الإطلاق ومعايير الإغلاق | سجل متابعة |
 
 ## قواعد قراءة الحالة
 
