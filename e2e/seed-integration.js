@@ -84,7 +84,7 @@ async function main() {
     }
     await db.query('commit');
 
-    process.stdout.write(`::add-mask::${password}\n`);
+    process.stdout.write(`::add-mask::${password}\n::add-mask::${registrationPassword}\n`);
     fs.appendFileSync(process.env.GITHUB_ENV,
       `M3ALLEM_E2E_PHONE=${phone}\nM3ALLEM_E2E_PASSWORD=${password}\nM3ALLEM_E2E_ARTISAN_ID=${artisanId}\n` +
       `M3ALLEM_E2E_REGISTRATION_USER_ID=${registrationUserId}\n` +
