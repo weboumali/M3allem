@@ -64,9 +64,9 @@ SELECT is(
 );
 
 SELECT is(
- (SELECT payload->>'expires_at' FROM public.notification_jobs
-  WHERE idempotency_key='lead-offer:'||(SELECT offer_id::text FROM lifecycle_result)),
- (SELECT expires_at::text FROM public.lead_offers WHERE id=(SELECT offer_id FROM lifecycle_result)),
+ ((SELECT payload->>'expires_at' FROM public.notification_jobs
+  WHERE idempotency_key='lead-offer:'||(SELECT offer_id::text FROM lifecycle_result))::timestamptz),
+ (SELECT expires_at FROM public.lead_offers WHERE id=(SELECT offer_id FROM lifecycle_result)),
  'notification and offer share the same authoritative expiry timestamp'
 );
 
