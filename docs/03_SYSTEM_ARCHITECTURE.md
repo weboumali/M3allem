@@ -42,7 +42,7 @@ GitHub: source of truth / pull requests / Actions CI
 
 | المعلومة | المصدر الوحيد المعتمد |
 |---|---|
-| حالة الطلب/العرض/التعيين | PostgreSQL |
+| حالة الطلب/العرض/الإسناد | PostgreSQL |
 | هوية المستخدم والجلسة | Supabase Auth |
 | حالة الحرفي والتحقق | جداول المجال + عمليات الإدارة الموثوقة |
 | الحصص والأحداث المالية التجريبية | `financial_ledger` و`subscriptions` |
