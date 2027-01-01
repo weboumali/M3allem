@@ -123,7 +123,15 @@ jobs:
         run: supabase start
 
       - name: Export local Supabase test credentials
-        run: supabase status -o env >> "$GITHUB_ENV"
+        shell: bash
+        run: |
+          eval "$(supabase status -o env)"
+          {
+            echo "API_URL=$API_URL"
+            echo "DB_URL=$DB_URL"
+            echo "ANON_KEY=$ANON_KEY"
+            echo "SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+          } >> "$GITHUB_ENV"
 
       - name: Install browser test dependencies
         run: npm install --no-audit --no-fund
