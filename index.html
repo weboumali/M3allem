@@ -2828,7 +2828,7 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
         console.error('تعذر حفظ تسجيل الحرفي:', err);
         errorDiv.textContent = err.code === '23505'
             ? 'يوجد ملف حرفي مرتبط بهذا الحساب مسبقاً.'
-            : 'تعذر إكمال إنشاء الملف. قد تكون بعض بيانات الملف الشخصي قد حُدّثت؛ تحقق من حسابك قبل إعادة المحاولة.';
+            : 'تعذر تأكيد اكتمال التسجيل. تحقق من حالة ملفك قبل إعادة المحاولة.';
         errorDiv.classList.remove('hidden');
     } finally {
         submitText.textContent = 'إرسال الملف للمراجعة';
