@@ -65,3 +65,10 @@ PR #5 صحح تحقق ملكية المدينة/الحي في سياسات إد�
 - اذكر رقم workflow run وcommit عند الاستشهاد بـ CI.
 - فرّق بين IMPLEMENTED وVERIFIED وE2E PASS.
 - عند فشل اختبار، اذكر آخر خطوة نجحت وآخر assertion فشل، ولا تستنتج سبباً غير مثبت.
+
+
+## 5. إعادة تحقق مستضافة — 2027-01-01
+- **P1-A:** harness موجود في PR #14؛ التشغيل السابق Run 53129818966 نجح مرة واحدة. PR #14 يضيف ثلاث دورات مستقلة؛ لم يغلق P1-A بعد، وتبقى تغطية عرضين متنافسين لطلب واحد وFIFO/no-lost-request.
+- **P1-C:** admin-api منشورة ACTIVE وverify_jwt=true، لكن عدد auth.users كان صفراً وقت إعادة الفحص رغم وجود عضوية نشطة واحدة. الحالة IMPLEMENTED / DEPLOYED — NOT VERIFIED END-TO-END.
+- **P2-A:** notification_jobs موجود وله unique idempotency key وفهرس dispatch، لكن لا يوجد worker منشور ولا jobs موجودة وقت الفحص.
+- المرجع التشغيلي الأحدث: [ملحق التحقق المستضاف](29_hosted_verification_addendum.md).
