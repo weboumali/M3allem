@@ -484,10 +484,17 @@
                 <div id="clientOrderSuccess" class="hidden text-center py-6">
                     <i class="fas fa-check-circle text-emerald-500 text-5xl mb-4"></i>
                     <h3 class="text-xl font-bold mb-2">تم استلام طلبك!</h3>
-                    <p class="text-slate-600 mb-4">تم حفظ الطلب. سيخضع للتحقق قبل بدء البحث عن حرفي.</p>
-                    <button onclick="resetClientForm()" class="bg-primary-700 hover:bg-primary-800 text-white font-bold px-6 py-2.5 rounded-lg">
-                        طلب جديد
-                    </button>
+                    <p class="text-slate-600 mb-2">احتفظ برمز التتبع التالي. يتيح لك الاطلاع على حالة طلبك دون إنشاء حساب.</p>
+                    <p id="clientRequestReference" class="font-extrabold text-2xl text-primary-700 mb-3" dir="ltr"></p>
+                    <div class="max-w-md mx-auto bg-slate-50 border border-slate-200 rounded-xl p-3 mb-4 text-right">
+                        <label for="clientTrackingSecret" class="block text-xs font-bold text-slate-600 mb-2">رمز التتبع السري — احتفظ به ولا تشاركه</label>
+                        <div class="flex gap-2">
+                            <input id="clientTrackingSecret" readonly dir="ltr" class="min-w-0 flex-1 text-xs font-mono bg-white border rounded-lg p-2">
+                            <button type="button" onclick="copyCustomerTrackingToken()" class="px-3 py-2 bg-slate-200 rounded-lg text-sm font-bold">نسخ</button>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 mb-4">تم حفظ الرمز على هذا الجهاز أيضاً. يمكنك استخدامه في قسم تتبع الطلب.</p>
+                    <button onclick="resetClientForm()" class="bg-primary-700 hover:bg-primary-800 text-white font-bold px-6 py-2.5 rounded-lg">طلب جديد</button>
                 </div>
             </div>
 
@@ -751,71 +758,36 @@
         </div>
     </section>
 
-    <!-- ORDER TRACKING (client view) -->
+    <!-- CUSTOMER ORDER TRACKING -->
     <section id="c-track" class="section-padding bg-white">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-
             <div class="text-center mb-12 reveal">
                 <span class="text-primary-600 font-bold text-sm uppercase tracking-wider">تتبع الطلب</span>
-                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-4">
-                    اعرف حالة طلبك في أي وقت
-                </h2>
-                <p class="text-lg text-slate-600 mb-4">
-                    من لحظة الاستلام إلى تأكيد الإسناد — شفافية كاملة
-                </p>
-                <span class="preview-badge"><i class="fas fa-eye"></i> معاينة واجهة — محاكاة بصرية فقط</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 mt-3 mb-4">اعرف حالة طلبك في أي وقت</h2>
+                <p class="text-lg text-slate-600 mb-4">أدخل رمز التتبع السري للاطلاع على آخر حالة مؤكدة من النظام.</p>
             </div>
-
             <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-6 md:p-8 reveal">
-
-                <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
-                    <div>
-                        <p class="text-xs text-slate-500 mb-1">رقم الطلب</p>
-                        <p class="font-extrabold text-slate-900 text-lg">#DEMO-2025</p>
+                <form id="customerTrackingForm" class="flex flex-col sm:flex-row gap-3 mb-5">
+                    <label class="sr-only" for="customerTrackingInput">رمز التتبع السري</label>
+                    <input id="customerTrackingInput" type="password" inputmode="text" autocomplete="off" maxlength="64" minlength="64" pattern="[a-fA-F0-9]{64}" required dir="ltr" placeholder="رمز التتبع السري (64 حرفاً)" class="min-w-0 flex-1 px-4 py-3 border border-slate-200 rounded-xl">
+                    <button id="customerTrackingButton" type="submit" class="bg-primary-700 hover:bg-primary-800 text-white font-bold px-6 py-3 rounded-xl">تتبع الطلب</button>
+                </form>
+                <div id="customerTrackingError" role="alert" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm p-3 rounded-xl mb-4"></div>
+                <div id="customerTrackingResult" class="hidden">
+                    <div class="flex items-center justify-between gap-3 flex-wrap mb-6">
+                        <div><p class="text-xs text-slate-500 mb-1">رقم الطلب</p><p id="trackReference" class="font-extrabold text-slate-900 text-lg" dir="ltr"></p></div>
+                        <div class="text-right"><p class="text-xs text-slate-500 mb-1">الخدمة والموقع</p><p id="trackServiceLocation" class="font-bold text-slate-900"></p></div>
                     </div>
-                    <div class="text-right">
-                        <p class="text-xs text-slate-500 mb-1">الخدمة</p>
-                        <p class="font-bold text-slate-900">سباكة — المعاريف</p>
+                    <div class="flex items-start justify-between gap-2 mb-6">
+                        <div class="stepper-node" id="trackStep0"><div class="stepper-circle">1</div><div class="stepper-label">تم الاستلام</div><div class="stepper-connector"></div></div>
+                        <div class="stepper-node" id="trackStep1"><div class="stepper-circle">2</div><div class="stepper-label">قيد التحقق</div><div class="stepper-connector"></div></div>
+                        <div class="stepper-node" id="trackStep2"><div class="stepper-circle">3</div><div class="stepper-label">تم الإسناد</div></div>
+                    </div>
+                    <div id="trackStatusText" aria-live="polite" class="bg-white rounded-xl p-4 text-center border border-slate-200">
+                        <p class="text-sm font-bold text-slate-700"></p>
                     </div>
                 </div>
-
-                <div class="flex items-start justify-between gap-2 mb-6">
-
-                    <div class="stepper-node" id="trackStep0">
-                        <div class="stepper-circle">1</div>
-                        <div class="stepper-label">تم الاستلام</div>
-                        <div class="stepper-connector"></div>
-                    </div>
-
-                    <div class="stepper-node" id="trackStep1">
-                        <div class="stepper-circle">2</div>
-                        <div class="stepper-label">قيد التحقق</div>
-                        <div class="stepper-connector"></div>
-                    </div>
-
-                    <div class="stepper-node" id="trackStep2">
-                        <div class="stepper-circle">3</div>
-                        <div class="stepper-label">تم الإسناد</div>
-                    </div>
-
-                </div>
-
-                <div id="trackStatusText" class="bg-white rounded-xl p-4 text-center border border-slate-200 mb-4">
-                    <p class="text-sm font-bold text-slate-700">جاري التحقق من الطلب...</p>
-                    <p class="text-xs text-slate-500 mt-1">سيتم إسناد طلبك إلى حرفي موثق قريباً</p>
-                </div>
-
-                <button onclick="simulateProgress()" class="w-full bg-primary-700 hover:bg-primary-800 text-white font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
-                    <i class="fas fa-forward"></i>
-                    محاكاة التقدم (عرض توضيحي)
-                </button>
-
-                <p class="text-xs text-slate-500 text-center mt-3">
-                    <i class="fas fa-info-circle"></i>
-                    هذا عرض توضيحي — الحالة الفعلية تتطلب ربطاً خلفياً
-                </p>
             </div>
-
         </div>
     </section>
 
@@ -2609,13 +2581,18 @@ async function getCatalogIds(tradeSlug, citySlug, neighborhoodName) {
     return { tradeId: trade.id, cityId: city.id, neighborhoodId: neighborhood.id };
 }
 
+function createCustomerTrackingToken() {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 document.getElementById('clientOrderForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const submitBtn = document.getElementById('clientOrderBtn');
     const submitText = document.getElementById('clientOrderText');
     const spinner = document.getElementById('clientOrderSpinner');
     const errorDiv = document.getElementById('clientOrderError');
-
     const customerName = document.getElementById('cName').value.trim();
     const customerPhone = normalizeMoroccanPhone(document.getElementById('cPhone').value);
     const tradeSlug = ({
@@ -2644,18 +2621,28 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
     try {
         const { tradeId, cityId, neighborhoodId } = await getCatalogIds(tradeSlug, citySlug, neighborhoodName);
         const { data: { user } } = await supabaseClient.auth.getUser();
-        const row = {
-            customer_user_id: user?.id ?? null,
-            customer_name: customerName,
-            customer_phone_e164: customerPhone,
-            trade_id: tradeId,
-            city_id: cityId,
-            neighborhood_id: neighborhoodId,
-            description
-        };
-        const { error } = await supabaseClient.from('requests').insert([row]);
-        if (error) throw error;
+        let trackingToken = sessionStorage.getItem('m3allem.pendingCustomerTrackingToken');
+        if (!trackingToken) {
+            trackingToken = createCustomerTrackingToken();
+            sessionStorage.setItem('m3allem.pendingCustomerTrackingToken', trackingToken);
+        }
+        const { data: requestId, error } = await supabaseClient.rpc('create_customer_request', {
+            p_customer_name: customerName,
+            p_customer_phone_e164: customerPhone,
+            p_trade_id: tradeId,
+            p_city_id: cityId,
+            p_neighborhood_id: neighborhoodId,
+            p_description: description,
+            p_tracking_token: trackingToken
+        });
+        if (error || !requestId) throw error || new Error('REQUEST_NOT_CONFIRMED');
+        localStorage.setItem('m3allem.customerTrackingToken', trackingToken);
+        sessionStorage.removeItem('m3allem.pendingCustomerTrackingToken');
+        document.getElementById('clientRequestReference').textContent = 'M3-' + requestId.slice(0, 8).toUpperCase();
+        document.getElementById('clientTrackingSecret').value = trackingToken;
+        document.getElementById('customerTrackingInput').value = trackingToken;
         showClientOrderSuccess();
+        await loadCustomerTracking(trackingToken);
     } catch (err) {
         console.error('تعذر حفظ طلب العميل:', err);
         const messages = {
@@ -2663,7 +2650,7 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
             CATALOG_CITY_UNAVAILABLE: 'المدينة غير مفعلة حالياً.',
             CATALOG_NEIGHBORHOOD_UNAVAILABLE: 'الحي المختار غير متاح حالياً.'
         };
-        errorDiv.textContent = messages[err.message] || 'تعذر حفظ الطلب. لم يؤكد الخادم العملية؛ يرجى المحاولة لاحقاً.';
+        errorDiv.textContent = messages[err.message] || 'تعذر تأكيد حفظ الطلب. يمكنك إعادة المحاولة بأمان؛ لن يتكرر الطلب عند استخدام الرمز نفسه.';
         errorDiv.classList.remove('hidden');
     } finally {
         submitText.textContent = 'تأكيد الطلب';
@@ -2683,6 +2670,72 @@ function resetClientForm() {
     document.getElementById('clientOrderSuccess').classList.add('hidden');
     document.getElementById('clientOrderError').classList.add('hidden');
 }
+
+async function copyCustomerTrackingToken() {
+    const token = document.getElementById('clientTrackingSecret').value;
+    if (token) await navigator.clipboard.writeText(token);
+}
+
+async function loadCustomerTracking(token) {
+    const error = document.getElementById('customerTrackingError');
+    const result = document.getElementById('customerTrackingResult');
+    error.classList.add('hidden');
+    result.classList.add('hidden');
+    if (!supabaseClient || !/^[a-f0-9]{64}$/i.test(token)) {
+        error.textContent = 'رمز التتبع غير صالح.';
+        error.classList.remove('hidden');
+        return;
+    }
+    const button = document.getElementById('customerTrackingButton');
+    button.disabled = true;
+    button.textContent = 'جارٍ التحقق...';
+    try {
+        const { data, error: rpcError } = await supabaseClient.rpc('track_customer_request', {
+            p_tracking_token: token.toLowerCase()
+        });
+        if (rpcError) throw rpcError;
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row) throw new Error('TRACKING_NOT_FOUND');
+        document.getElementById('trackReference').textContent = row.request_reference;
+        document.getElementById('trackServiceLocation').textContent =
+            [row.service_name, row.neighborhood_name, row.city_name].filter(Boolean).join(' — ');
+        const state = row.public_status === 'assigned' ? 2 : row.public_status === 'verifying' ? 1 : 0;
+        const steps = [0,1,2].map(i => document.getElementById('trackStep' + i));
+        steps.forEach((step,i) => {
+            step.classList.remove('done','active');
+            if (i < state) step.classList.add('done');
+            else if (i === state) step.classList.add('active');
+        });
+        const copy = [
+            ['تم استلام الطلب','تم حفظ طلبك بنجاح. سيخضع للتحقق قبل بدء البحث عن حرفي.'],
+            ['قيد التحقق','طلبك قيد التحقق أو البحث عن حرفي مناسب في منطقتك.'],
+            ['تم الإسناد','تم إسناد طلبك. سيتواصل معك فريق الخدمة لتنسيق الخطوة التالية.']
+        ][state];
+        const status = document.getElementById('trackStatusText');
+        status.replaceChildren();
+        const title = document.createElement('p');
+        title.className = 'text-sm font-bold text-slate-700';
+        title.textContent = copy[0];
+        const description = document.createElement('p');
+        description.className = 'text-xs text-slate-500 mt-1';
+        description.textContent = copy[1];
+        status.append(title, description);
+        result.classList.remove('hidden');
+    } catch (err) {
+        error.textContent = err.message === 'TRACKING_NOT_FOUND'
+            ? 'لم نعثر على طلب بهذا الرمز. تحقق من الرمز وحاول مجدداً.'
+            : 'تعذر جلب حالة الطلب حالياً. حاول مرة أخرى لاحقاً.';
+        error.classList.remove('hidden');
+    } finally {
+        button.disabled = false;
+        button.textContent = 'تتبع الطلب';
+    }
+}
+
+document.getElementById('customerTrackingForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    await loadCustomerTracking(document.getElementById('customerTrackingInput').value.trim().toLowerCase());
+});
 
 function scrollToFormAndFill(serviceType) {
     const select = document.getElementById('cService');
@@ -2780,42 +2833,14 @@ function resetArtisanForm() {
     loadArtisanNeighborhoodOptions('');
 }
 
-// ============================================
-// 8. ORDER TRACKING SIMULATION (UI preview only)
-// ============================================
-let trackState = 1;
-
-function updateTrackUI() {
-    const steps = [
-        document.getElementById('trackStep0'),
-        document.getElementById('trackStep1'),
-        document.getElementById('trackStep2')
-    ];
-    const statusText = document.getElementById('trackStatusText');
-    if (!steps[0] || !statusText) return;
-
-    steps.forEach((step, i) => {
-        step.classList.remove('done', 'active');
-        if (i < trackState) step.classList.add('done');
-        else if (i === trackState) step.classList.add('active');
-    });
-
-    const texts = [
-        { title: 'تم استلام الطلب', desc: 'سيتم التحقق من الطلب قريباً' },
-        { title: 'قيد التحقق', desc: 'سيتم إسناد طلبك إلى حرفي موثق قريباً' },
-        { title: 'تم الإسناد', desc: 'تم تعيين حرفي لطلبك — سيتصل بك عبر WhatsApp' }
-    ];
-
-    statusText.innerHTML = `
-        <p class="text-sm font-bold text-slate-700">${texts[trackState].title}</p>
-        <p class="text-xs text-slate-500 mt-1">${texts[trackState].desc}</p>
-    `;
-}
-
-function simulateProgress() {
-    trackState = (trackState + 1) % 3;
-    updateTrackUI();
-}
+// Restore the last tracking token on this device; the server remains the source of truth.
+window.addEventListener('DOMContentLoaded', () => {
+    const savedToken = localStorage.getItem('m3allem.customerTrackingToken');
+    if (savedToken && /^[a-f0-9]{64}$/.test(savedToken)) {
+        document.getElementById('customerTrackingInput').value = savedToken;
+        void loadCustomerTracking(savedToken);
+    }
+});
 
 // ============================================
 // 9. STATS (from Supabase, if available)
