@@ -2357,16 +2357,6 @@ document.getElementById('artisanSignOutBtn').addEventListener('click', async () 
     setArtisanAuthMessage('تم تسجيل الخروج.', 'success');
 });
 
-async function restoreArtisanSession() {
-    if (!supabaseClient) return;
-    try {
-        const { data: { user }, error } = await supabaseClient.auth.getUser();
-        if (!error && user) await setArtisanAuthenticated(user);
-    } catch (error) {
-        console.warn('Could not restore artisan session:', error);
-    }
-}
-
 supabaseClient?.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !session?.user)) {
         resetArtisanAuthUi();
@@ -2876,8 +2866,8 @@ function initApp() {
         setMode('artisan');
     }
 
-    // Restore a verified phone session before enabling artisan registration.
-    restoreArtisanSession();
+    // Session restoration is handled only by INITIAL_SESSION in onAuthStateChange.
+    // Avoid a second concurrent setArtisanAuthenticated() call during startup.
 
     // Init tracking UI
     updateTrackUI();
