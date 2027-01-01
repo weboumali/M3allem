@@ -34,6 +34,8 @@
 | [18_city_catalog](18_city_catalog.md) | المدن والأحياء | بيانات مرجعية |
 | [19_artisan_service_areas](19_artisan_service_areas.md) | تغطية الحرفي | ميزة |
 | [20_artisan_dashboard_read_api](20_artisan_dashboard_read_api.md) | عقد لوحة الحرفي | API |
+| [21_p0_closure_report](21_p0_closure_report.md) | أدلة إغلاق P0 | تقرير إغلاق |
+| [22_p1_execution_roadmap](22_p1_execution_roadmap.md) | مراحل P1 وبوابات القبول | خارطة مرحلية |
 
 ## قواعد قراءة الحالة
 
@@ -43,4 +45,4 @@
 - **منشور** لا يعني مهيأً أو فعالاً.
 - **ledger simulated** لا يعني مالاً محصلاً أو ديناً حقيقياً.
 
-تقرير إغلاق P0: [21_p0_closure_report](21_p0_closure_report.md). للحالة المتغيرة، اعتمد [16_implementation_status](16_implementation_status.md) و[15_test_strategy](15_test_strategy.md). لتغيير قاعدة تجارية، راجع [17_decisions_log](17_decisions_log.md).
+تقرير إغلاق P0: [21_p0_closure_report](21_p0_closure_report.md). خارطة الأولويات التالية: [22_p1_execution_roadmap](22_p1_execution_roadmap.md). للحالة المتغيرة، اعتمد [16_implementation_status](16_implementation_status.md) و[15_test_strategy](15_test_strategy.md). لتغيير قاعدة تجارية، راجع [17_decisions_log](17_decisions_log.md).
