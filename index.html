@@ -1994,6 +1994,9 @@ async function setArtisanAuthenticated(user) {
                     : 'هذا الحساب غير متاح لتعديل مناطق التغطية حالياً.',
             artisan.status === 'pending' || artisan.status === 'approved' ? 'success' : 'error'
         );
+        // A restored authenticated artisan session must reveal the artisan mode too.
+        // The dashboard node can be visible while its #artisanMode ancestor remains hidden.
+        setMode('artisan');
         await loadArtisanDashboard();
     } else {
         currentArtisanId = null;
