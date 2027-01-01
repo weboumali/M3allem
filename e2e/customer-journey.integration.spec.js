@@ -82,3 +82,38 @@ test('guest creates a request, receives a secret tracking token, and sees real s
   expect(retry.id).toBeTruthy();
   expect('M3-' + retry.id.slice(0, 8).toUpperCase()).toBe(reference);
 });
+
+test('confirmed request stays successful when local storage and clipboard are unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'm3allem.customerTrackingToken' && this === window.localStorage) {
+        throw new Error('simulated local storage failure');
+      }
+      return originalSetItem.call(this, key, value);
+    };
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => { throw new Error('simulated clipboard failure'); } }
+    });
+    document.execCommand = () => false;
+  });
+
+  await page.goto('/');
+  await expect.poll(async () => page.locator('#cCity option[value="fes"]').count()).toBe(1);
+  await page.locator('#cName').fill('عميل اختبار تعذر التخزين');
+  await page.locator('#cPhone').fill('0612345678');
+  await page.locator('#cService').selectOption({ label: 'السباكة' });
+  await page.locator('#cCity').selectOption('fes');
+  await expect.poll(async () => page.locator('#cNeighborhood option').count()).toBeGreaterThan(1);
+  await page.locator('#cNeighborhood').selectOption({ index: 1 });
+  await page.locator('#cDescription').fill('اختبار فصل نجاح الطلب عن التخزين المحلي.');
+  await page.locator('#clientOrderForm').locator('button[type="submit"]').click();
+
+  await expect(page.locator('#clientOrderSuccess')).toBeVisible();
+  await expect(page.locator('#clientOrderError')).toBeHidden();
+  await expect(page.locator('#clientTrackingSecret')).toHaveValue(/^[a-f0-9]{64}$/);
+  await expect(page.locator('#customerTrackingStorageStatus')).toContainText('تعذر حفظ الرمز');
+  await page.locator('#clientOrderSuccess button[onclick="copyCustomerTrackingToken()"]').click();
+  await expect(page.locator('#customerTrackingCopyFeedback')).toContainText('تعذر النسخ تلقائياً');
+});
