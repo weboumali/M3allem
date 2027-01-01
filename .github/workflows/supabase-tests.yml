@@ -114,11 +114,29 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start isolated local Supabase stack
+        run: supabase start
+
+      - name: Export local Supabase test credentials
+        run: supabase status -o env >> "$GITHUB_ENV"
+
       - name: Install browser test dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Seed isolated integration fixtures
+        run: node e2e/seed-integration.js
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Run artisan dashboard browser tests
         run: npm run test:e2e
+
+      - name: Stop isolated local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
