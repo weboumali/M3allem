@@ -30,6 +30,7 @@ SET search_path = ''
 AS $function$
 DECLARE
   v_user_id uuid := auth.uid();
+  v_customer_user_id uuid;
   v_token_hash bytea;
   v_request_id uuid;
 BEGIN
@@ -50,6 +51,9 @@ BEGIN
     RAISE EXCEPTION 'invalid_or_inactive_catalog_selection' USING ERRCODE = '22023';
   END IF;
 
+  SELECT p.id INTO v_customer_user_id
+  FROM public.profiles p WHERE p.id=v_user_id;
+
   v_token_hash := extensions.digest(convert_to(p_tracking_token,'UTF8'),'sha256');
   SELECT r.id INTO v_request_id
   FROM public.requests r
@@ -64,7 +68,7 @@ BEGIN
     trade_id, city_id, neighborhood_id, description, status,
     customer_tracking_token_hash
   ) VALUES (
-    v_user_id, btrim(p_customer_name), p_customer_phone_e164,
+    v_customer_user_id, btrim(p_customer_name), p_customer_phone_e164,
     p_trade_id, p_city_id, p_neighborhood_id, btrim(p_description), 'pending',
     v_token_hash
   )
