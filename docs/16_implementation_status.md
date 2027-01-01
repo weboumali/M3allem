@@ -1,6 +1,6 @@
 # 16 — حالة التنفيذ الفعلية
 
-- تاريخ الحالة: 2027-01-01 (بعد دمج PR #6)
+- تاريخ الحالة: 2027-01-01 (بعد إغلاق P1-A وبدء P1-B)
 - المستودع: `weboumali/M3allem`
 - PR #5: [دمج سلامة الطلب والتعيين](https://github.com/weboumali/M3allem/pull/5) — merge commit `37c947bbd6c17ab00c04f37874ddf077589690ef`.
 - PR #6: [دمج سلامة دورة العرض](https://github.com/weboumali/M3allem/pull/6) — merge commit `030dc9047ca754f2a99437bd327ad762d33a762a`.
@@ -24,8 +24,8 @@
 | Simulated ledger | IMPLEMENTED | لا تحصيل ولا دين حقيقي |
 | Artisan Auth UI | PARTIAL | الواجهة موجودة؛ إعداد WhatsApp Hook غير مكتمل |
 | WhatsApp Edge Function | DEPLOYED / NOT CONFIGURED | Meta secrets/Auth Hook/Template غير جاهزة |
-| Customer request UI | PARTIAL / NOT VERIFIED | يلزم E2E كامل |
-| Customer dashboard | NOT IMPLEMENTED | لا توجد لوحة متابعة مكتملة |
+| Customer request UI | IMPLEMENTED / CI VERIFICATION PENDING | إنشاء عبر RPC موثوق مع رمز تتبع سري؛ E2E قيد التحقق |
+| Customer tracking | IMPLEMENTED / CI VERIFICATION PENDING | تتبع ضيف آمن عبر رمز 256-bit وRPC محدود الحقول؛ لا يكشف PII |
 | Artisan dashboard Read API | IMPLEMENTED / SECURITY CHECKED | تحقق من الهوية والملكية وحجب PII قبل التعيين |
 | Artisan dashboard UI | IMPLEMENTED / MOCK E2E PASS | الواجهة والعمليات متصلة؛ أربعة اختبارات mock ناجحة |
 | Artisan dashboard integration | PASS IN CI | `artisan-dashboard-e2e` PASS في Run 59 وRun 60 على Supabase محلي معزول |

@@ -35,7 +35,7 @@
 | [19_artisan_service_areas](19_artisan_service_areas.md) | تغطية الحرفي | ميزة |
 | [20_artisan_dashboard_read_api](20_artisan_dashboard_read_api.md) | عقد لوحة الحرفي | API |
 | [21_p0_closure_report](21_p0_closure_report.md) | أدلة إغلاق P0 | تقرير إغلاق |
-| [22_p1_execution_roadmap](22_p1_execution_roadmap.md) | مراحل P1 وبوابات القبول | خارطة مرحلية |
+| [22_p1_execution_roadmap](22_p1_execution_roadmap.md) | مراحل P1 وبوابات القبول | خارطة مرحلية |\n| [24_p1b_customer_journey](24_p1b_customer_journey.md) | تنفيذ رحلة العميل والتتبع الآمن | P1-B |
 
 ## قواعد قراءة الحالة
 
