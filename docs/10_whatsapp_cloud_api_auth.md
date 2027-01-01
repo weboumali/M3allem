@@ -24,12 +24,12 @@ References:
 
 ## Authentication template
 
-Create an Authentication template in WhatsApp Manager or through the WABA /message_templates endpoint. Recommended copy-code template:
+Create an Authentication template in WhatsApp Manager or through the WABA /message_templates endpoint. For this project, choose Arabic as the template language when creating it, then copy the exact language code Meta returns. The template name and language are deployment configuration, not hard-coded brand identity. Recommended copy-code template structure:
 
 ~~~json
 {
-  "name": "m3allem_login_code",
-  "language": "en_US",
+  "name": "<approved_template_name>",
+  "language": "<exact_meta_language_code>",
   "category": "AUTHENTICATION",
   "components": [
     { "type": "BODY", "add_security_recommendation": true },
@@ -44,7 +44,7 @@ Create an Authentication template in WhatsApp Manager or through the WABA /messa
 }
 ~~~
 
-Meta must approve the template. The function sends the OTP as both the body parameter and the copy-code button parameter. The template footer is set to 1 minute to match Supabase Auth's default 60-second OTP expiry; if you change Supabase's OTP expiry, change the template footer to match. Use the exact template language selected in Meta.
+Meta must approve the template. The function sends the OTP as both the body parameter and the copy-code button parameter. It fails closed if either template setting is missing; no fallback brand name or language is assumed. The template footer is set to 1 minute to match Supabase Auth's default 60-second OTP expiry; if you change Supabase's OTP expiry, change the template footer to match. Use the exact template language selected in Meta.
 
 ## Deployed Edge Function
 
@@ -64,8 +64,8 @@ Set these in Supabase Dashboard → Edge Functions → Secrets (or securely via 
 | SEND_SMS_HOOK_SECRET | Exact signing secret generated when configuring the Send SMS Auth Hook (format v1,whsec_...) |
 | WHATSAPP_ACCESS_TOKEN | Meta access token; use a long-lived system-user token for production |
 | WHATSAPP_PHONE_NUMBER_ID | Meta WhatsApp sender Phone Number ID |
-| WHATSAPP_TEMPLATE_NAME | m3allem_login_code |
-| WHATSAPP_TEMPLATE_LANGUAGE | en_US |
+| WHATSAPP_TEMPLATE_NAME | Exact approved Arabic Authentication template name in Meta |
+| WHATSAPP_TEMPLATE_LANGUAGE | Exact Arabic language code returned by Meta |
 | WHATSAPP_GRAPH_API_VERSION | Currently supported Graph API version (default in code: v27.0) |
 
 ## Configure the Supabase Auth Hook
