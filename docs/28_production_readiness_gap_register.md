@@ -31,7 +31,7 @@ The latest hosted recheck is recorded in [docs/29_hosted_verification_addendum.m
 | PRA-10 | Implement notification worker with atomic claim, idempotency, retry/backoff, terminal failures and metrics | P1 | Not evidenced as complete | Integration tests with simulated provider, duplicate/concurrent job tests, retry/dead-letter tests and delivery telemetry |
 | PRA-11 | Validate WhatsApp OTP with real provider and Supabase Auth hook configuration | P1 | Integration deployed; live validation unproven | Test phone delivery and verification; expiry/resend/rate-limit/provider-failure evidence; approved template/config validation |
 | PRA-12 | Review duplicate active-assignment partial indexes | P2 | Duplicate definitions observed | Migration history reviewed; safe cleanup migration and regression tests if redundant |
-| PRA-13 | Broaden production-like concurrency/load and failure testing | P1 | Prior P1-A reported complete; production-like coverage not independently established here | Reproducible load profile, concurrency assertions, latency/error thresholds and run artifacts |
+| PRA-13 | Broaden production-like concurrency/load and failure testing | P1 | Three isolated CI runs PASS (Run 76); two-offer/same-request and FIFO/no-lost-request assertions remain open | Reproducible load profile, complete concurrency assertions, latency/error thresholds and run artifacts |
 
 ## Dependencies and sequencing
 
