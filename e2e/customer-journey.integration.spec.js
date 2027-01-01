@@ -80,4 +80,5 @@ test('guest creates a request, receives a secret tracking token, and sees real s
   }, { url: localUrl, key: anonKey, token });
   expect(retry.error).toBeNull();
   expect(retry.id).toBeTruthy();
+  expect('M3-' + retry.id.slice(0, 8).toUpperCase()).toBe(reference);
 });
