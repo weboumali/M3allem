@@ -140,3 +140,14 @@ Artifact ID: `18402273576`. يثبت هذا تكرار السيناريوهات 
 - p50/p95/p99: نحو 117–121 / 162–165 / 166–168 ms في قاعدة CI المحلية؛ ليست SLA أو توقع سعة إنتاج.
 
 القيود: لا يثبت هذا اختبار حمل إنتاجي أو عدالة FIFO تحت منافسة مستمرة أو غياب starvation، ولا يثبت سلوك مزود الإشعارات.
+
+## 9. P2-A notification worker — Run 92
+
+[Run 53146894474](https://github.com/weboumali/M3allem/actions/runs/53146894474) — jobs الأربعة PASS: `frontend-syntax`, `artisan-dashboard-e2e`, `database-tests`, `concurrency-load`.
+
+- اختبارات `notification_worker.test.sql`: 23 assertion؛ إجمالي ملفات الاختبار 7 و93 اختباراً في ذلك التشغيل.
+- اختبار queue concurrency: أربعة عمال مستقلين، 20 مهمة، 20 claim فريداً، 20 lease token فريداً، صفر duplicate claims، و20 مهمة مكتملة.
+- بقيت دورات P1-A الثلاث مستقلة وناجحة ضمن workflow.
+- هذه نتائج Supabase محلي معزول؛ لا تثبت تسليم Meta أو تشغيل Cron أو نجاح إرسال حقيقي.
+
+بعد دمج PR #23، migration العامل مطبقة مستضافاً وEdge Function منشورة ACTIVE، لكن لا توجد جدولة للـworker أو رسالة فعلية مثبتة. لذلك تظل اختبارات provider delivery والـoperational monitoring خارج إثبات CI الحالي.
