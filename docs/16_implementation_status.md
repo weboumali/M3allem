@@ -1,9 +1,11 @@
 # 16 — حالة التنفيذ الفعلية
 
-- تاريخ الحالة: 2027-01-01
+- تاريخ الحالة: 2027-01-01 (بعد دمج PR #6)
 - المستودع: `weboumali/M3allem`
-- مرجع CI: [run 53069587708](https://github.com/weboumali/M3allem/actions/runs/53069587708)
-- commit المرجع: `9303a2a2c5aa2d448515ea6c4eceb492a0ced768`
+- PR #5: [دمج سلامة الطلب والتعيين](https://github.com/weboumali/M3allem/pull/5) — merge commit `37c947bbd6c17ab00c04f37874ddf077589690ef`.
+- PR #6: [دمج سلامة دورة العرض](https://github.com/weboumali/M3allem/pull/6) — merge commit `030dc9047ca754f2a99437bd327ad762d33a762a`.
+- CI PR #6: [53123472213](https://github.com/weboumali/M3allem/actions/runs/53123472213) — 3/3 jobs PASS.
+- CI بعد الدمج: [53123845297](https://github.com/weboumali/M3allem/actions/runs/53123845297) — 3/3 jobs PASS.
 
 ## 1. لوحة الحالة
 
@@ -13,9 +15,9 @@
 | RLS | IMPLEMENTED / STRUCTURALLY VERIFIED | 17/17 و25 سياسة |
 | Catalog | IMPLEMENTED | 15 مدينة و58 حياً/منطقة نشطة |
 | Composite FK indexes | IMPLEMENTED / VERIFIED | الفهرسان المركبان مطبقان |
-| Atomic acceptance | IMPLEMENTED / SCENARIO TESTED | سيناريوهات مباشرة وpgTAP؛ concurrency غير مثبت |
-| Offer expiry | IMPLEMENTED / ACTIVE | cron كل دقيقة ومهلة 25 دقيقة |
-| FIFO dispatch | IMPLEMENTED | لا أولوية اشتراك |
+| Atomic acceptance | IMPLEMENTED / CI TESTED | قبول ذري وidempotency وتحقق من الملكية؛ اختبارات التزامن الإنتاجي غير مثبتة |
+| Offer expiry | IMPLEMENTED / CI TESTED | مهلة 25 دقيقة؛ وقت موحد للعرض والإشعار؛ دورة الانتهاء وإعادة التوزيع ضمن CI |
+| FIFO dispatch | IMPLEMENTED / TESTED | حسب أقدمية `artisans.created_at` ثم `id`؛ الاشتراك ليس عامل أولوية |
 | Artisan review RPC | IMPLEMENTED | لوحة الإدارة غير موجودة |
 | Artisan service areas | IMPLEMENTED | تسجيل/تعديل متعدد الأحياء عبر RPC؛ E2E شامل ما زال مطلوباً |
 | Dispute schema/RPC | IMPLEMENTED | واجهة الإدارة غير مكتملة |
@@ -26,41 +28,36 @@
 | Customer dashboard | NOT IMPLEMENTED | لا توجد لوحة متابعة مكتملة |
 | Artisan dashboard Read API | IMPLEMENTED / SECURITY CHECKED | تحقق من الهوية والملكية وحجب PII قبل التعيين |
 | Artisan dashboard UI | IMPLEMENTED / MOCK E2E PASS | الواجهة والعمليات متصلة؛ أربعة اختبارات mock ناجحة |
-| Artisan dashboard integration | NOT VERIFIED / FAILING | CI يفشل لأن اللوحة لا تظهر بعد sign-in ثم reload |
+| Artisan dashboard integration | PASS IN CI | `artisan-dashboard-e2e` PASS في Run 59 وRun 60 على Supabase محلي معزول |
 | Admin dashboard | NOT IMPLEMENTED | العمليات الإدارية عبر RPC فقط |
 | Business notification sender | NOT IMPLEMENTED | notification_jobs queue فقط |
-| Database pgTAP in CI | PASS | job database-tests في التشغيل المرجعي |
-| Frontend syntax CI | PASS | job frontend-syntax في التشغيل المرجعي |
-| Concurrency/load | NOT RUN | لا يوجد دليل |
-| Backup restore | NOT RUN | لا يوجد دليل |
-| Independent security review | NOT RUN | لا يوجد دليل |
+| Database pgTAP in CI | PASS | Run 59 وRun 60؛ job `database-tests` |
+| Frontend syntax CI | PASS | Run 59 وRun 60؛ job `frontend-syntax` |
+| Concurrency/load | NOT VERIFIED | اختبارات lifecycle لا تعادل اختبار حمل أو سباق جلسات متزامنة |
+| Backup restore | NOT VERIFIED | لا يوجد restore drill موثق |
+| Independent security review | NOT VERIFIED | لا يوجد تقرير مراجعة مستقلة |
 | Real WhatsApp OTP | NOT TESTED | لا يوجد إرسال فعلي مثبت |
 | Real payments | OUT OF SCOPE | لا مزود دفع ولا تحصيل |
 
-## 2. تفاصيل اختبار التكامل
+## 2. أدلة إغلاق P0
 
-الـ workflow يشغّل Supabase محلياً ويزرع مستخدم Auth مؤقتاً وملف حرفي وطلبين وعرضين. تم إصلاح مشكلتين في harness:
-- تعارض profile الذي ينشئه Auth trigger مع seed insert، وأصبح upsert.
-- عدم تفعيل phone login في البيئة المحلية، وتم التحول إلى حساب بريد إلكتروني مؤكد للاختبار.
+نجح `artisan-dashboard-e2e` في Run 59 وRun 60، كما نجح `database-tests` و`frontend-syntax` في التشغيلين. لذلك لم يعد فشل ظهور `#artisanDashboardContent` بعد reload هو الحالة الحالية.
 
-في آخر تشغيل مرجعي نجح seed ونجح sign-in، لكن بقيت `#artisanDashboardContent` مخفية بعد reload. لذلك لم تنفذ بقية اختبارات رحلة العرض والـ DB assertions في المتصفح. لا تصف هذا المسار بأنه ناجح.
+PR #5 صحح تحقق ملكية المدينة/الحي في سياسات إدخال الطلبات وأضاف قيداً فريداً جزئياً للتعيينات النشطة. PR #6 وحّد ترتيب الأقفال في دورة العرض، ووحّد timestamps للعرض والإشعار، وحافظ على FIFO دون أولوية اشتراك، وأضاف اختبارات lifecycle.
 
-## 3. الأولويات
+هذا الإغلاق يخص نطاق سلامة قاعدة البيانات ودورة العرض ومسار لوحة الحرفي الذي يغطيه CI؛ ولا يعني اكتمال المنتج أو التحقق من التشغيل الإنتاجي.
 
-### P0
-- تشخيص استعادة جلسة Supabase ووضع واجهة الحرفي بعد reload.
-- فحص استجابة `get_my_artisan_dashboard` ورسائل Console/Network.
-- إصلاح سبب عدم ظهور اللوحة ثم إثبات نجاح رحلة القبول والرفض والتعيين والخصوصية والدفتر.
+## 3. الأولويات التالية
+
+### P0 — مغلق ضمن نطاق PR #5/#6 بحسب CI الحالي
+- المحافظة على اختبارات lifecycle والخصوصية ضمن CI.
+- توثيق أي regression جديد برقم run وcommit واسم job.
 
 ### P1
 - بناء لوحة الإدارة.
 - بناء لوحة العميل.
 - تنفيذ عامل إرسال notification_jobs.
-- إضافة اختبارات تزامن وrestore drill ومراقبة تشغيلية.
-
-### مؤجل
-- إعداد Meta/Auth Hook واختبار WhatsApp OTP الفعلي.
-- الدفع والتحصيل الحقيقي خارج V1.
+- إضافة اختبارات تزامن/حمل وrestore drill ومراقبة تشغيلية.
 
 ## 4. قواعد تحديث هذا الملف
 
