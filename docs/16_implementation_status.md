@@ -29,7 +29,7 @@
 | Artisan dashboard Read API | IMPLEMENTED / SECURITY CHECKED | تحقق من الهوية والملكية وحجب PII قبل التعيين |
 | Artisan dashboard UI | IMPLEMENTED / MOCK E2E PASS | الواجهة والعمليات متصلة؛ أربعة اختبارات mock ناجحة |
 | Artisan dashboard integration | PASS IN CI | `artisan-dashboard-e2e` PASS في Run 59 وRun 60 على Supabase محلي معزول |
-| Admin dashboard | IN PROGRESS — SECURITY CONTRACT | العقود الحالية موجودة جزئياً؛ مصدر عضوية الإدارة وواجهة القراءة والتدقيق قيد البناء |
+| Admin dashboard | IMPLEMENTED — CI PENDING | عضوية خاصة + Edge gateway + صفحة عربية أولية؛ تكامل Auth/RLS/E2E قيد التحقق |
 | Business notification sender | NOT IMPLEMENTED | notification_jobs queue فقط |
 | Database pgTAP in CI | PASS | Run 59 وRun 60؛ job `database-tests` |
 | Frontend syntax CI | PASS | Run 59 وRun 60؛ job `frontend-syntax` |
@@ -54,7 +54,7 @@ PR #5 صحح تحقق ملكية المدينة/الحي في سياسات إد�
 - توثيق أي regression جديد برقم run وcommit واسم job.
 
 ### P1
-- بناء لوحة الإدارة.
+- P1-C لوحة الإدارة: التنفيذ الأولي في PR #11؛ CI والمراجعة الأمنية قيد الانتظار.
 - بناء لوحة العميل.
 - تنفيذ عامل إرسال notification_jobs.
 - إضافة اختبارات تزامن/حمل وrestore drill ومراقبة تشغيلية.
