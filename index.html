@@ -2897,14 +2897,14 @@ function initApp() {
     // Session restoration is handled only by INITIAL_SESSION in onAuthStateChange.
     // Avoid a second concurrent setArtisanAuthenticated() call during startup.
 
-    // Init tracking UI
-    updateTrackUI();
+    // Tracking UI is rendered only from the live tracking RPC response.
+    // Do not call the removed local simulation updater during startup.
 
     // Load stats (non-blocking)
-    loadStats();
+    void loadStats();
 
     // Load active cities and their dependent neighborhood choices from the database.
-    loadCityOptions();
+    void loadCityOptions();
 }
 
 if (document.readyState === 'loading') {
