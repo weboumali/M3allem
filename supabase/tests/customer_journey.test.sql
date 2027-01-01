@@ -31,7 +31,7 @@ SELECT ok(NOT EXISTS (
   SELECT 1 FROM pg_policy
   WHERE polrelid='public.requests'::regclass
     AND polcmd IN ('r','*')
-    AND ('anon'::regrole::oid = ANY (polroles) OR 'public'::regrole::oid = ANY (polroles))
+    AND ('anon'::regrole::oid = ANY (polroles) OR 0 = ANY (polroles))
   ),
   'anonymous role has no SELECT policy and cannot read request rows directly');
 
