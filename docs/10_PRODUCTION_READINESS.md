@@ -18,13 +18,13 @@
 | RLS | STRUCTURALLY VERIFIED | 17/17 مع 25 سياسة وفق آخر فحص |
 | دورة الطلب والعرض | IMPLEMENTED / CI VERIFIED | اختبارات DB ودورة العرض |
 | P1-A concurrency | REPEATED CI PASS | Run 84؛ محلي معزول وليس سعة إنتاج |
-| لوحة الحرفي | UI + Read API / CI PASS | لا يثبت جميع ظروف التشغيل المستضاف |
+| لوحة الحرفي | واجهة المستخدم + واجهة قراءة البيانات (Read API) / CI PASS | لا يثبت جميع ظروف التشغيل المستضاف |
 | رحلة العميل | IMPLEMENTED / VERIFICATION SCOPE LIMITED | رمز تتبع وRPC موجودان؛ راجع أحدث CI قبل ادعاء اكتمال E2E |
 | لوحة الإدارة | IMPLEMENTED / DEPLOYED — AUTH E2E OPEN | لا يوجد إثبات دخول مدير حقيقي واختبارات تفويض كاملة |
 | WhatsApp OTP | FUNCTION DEPLOYED — LIVE DELIVERY NOT VERIFIED | Meta template/secrets/Auth Hook والتسليم الفعلي غير مثبتة |
 | Notification worker | CORE DEPLOYED — NOT ENABLED | لا Cron ولا رسالة فعلية مثبتة |
 | Payments | OUT OF SCOPE | لا مزود دفع ولا تحصيل حقيقي |
-| Backup/restore | NOT VERIFIED | لا restore drill موثق |
+| Backup/restore | NOT VERIFIED | لا تمرين استعادة النسخ الاحتياطية موثق |
 | Monitoring/alerts | NOT VERIFIED | لا أدلة dashboards/alerts/runbook متكاملة |
 | Independent security review | NOT VERIFIED | لا تقرير مستقل موثق |
 | Public launch | NO-GO | بوابات P0 مفتوحة |
@@ -41,13 +41,13 @@
 | PRA-04 | P0 | OPEN | إثبات ذرية mutations الإدارية وactor/audit/history وrollback/replay |
 | PRA-05 | P0 | OPEN | API E2E للرفض/السماح وحماية PII |
 | PRA-06 | P0 | OPEN | اعتماد هوية مدير مقصودة، حساب Auth مؤكد، ودخول اختباري موثق |
-| PRA-07 | P0 | OPEN | إعداد النسخ الاحتياطي/PITR وrestore drill مع قياس RPO/RTO |
+| PRA-07 | P0 | OPEN | إعداد النسخ الاحتياطي/PITR وتمرين استعادة النسخ الاحتياطية مع قياس RPO/RTO |
 | PRA-08 | P0 | OPEN | مراقبة وتنبيهات قابلة للتنفيذ وrunbooks |
 | PRA-09 | P0 | OPEN | مراجعة أمنية مستقلة ومعالجة findings وإعادة اختبار |
 | PRA-10 | P1 | PARTIAL / DEPLOYED | اعتماد Meta template، secrets، Cron آمن، إرسال تجريبي ومراقبة queue |
 | PRA-11 | P1 | DEPLOYED / LIVE VALIDATION OPEN | اختبار WhatsApp OTP الحقيقي وexpiry/resend/rate-limit/failure |
 | PRA-12 | P2 | REVIEW REQUIRED | مراجعة تعريفات الفهارس المكررة وتاريخ migrations قبل أي تنظيف |
-| PRA-13 | P1 | PARTIAL | حمل production-like، fairness/starvation، failure injection وSLO thresholds |
+| PRA-13 | P1 | PARTIAL | حمل production-like، العدالة وحرمان المهام من التنفيذ، failure injection وSLO thresholds |
 
 ## 4. شروط إطلاق محدود أو عام
 
