@@ -3,13 +3,13 @@ const { Client } = require('pg');
 
 const localUrl = process.env.API_URL;
 const anonKey = process.env.ANON_KEY;
-const email = process.env.M3ALLEM_E2E_EMAIL;
+const phone = process.env.M3ALLEM_E2E_PHONE;
 const password = process.env.M3ALLEM_E2E_PASSWORD;
 const dbUrl = process.env.DB_URL;
 const artisanId = process.env.M3ALLEM_E2E_ARTISAN_ID;
 
 test.beforeEach(async ({ page }) => {
-  if (!localUrl || !anonKey || !email || !password || !dbUrl || !artisanId) {
+  if (!localUrl || !anonKey || !phone || !password || !dbUrl || !artisanId) {
     throw new Error('Local Supabase integration environment is incomplete.');
   }
   await page.addInitScript(({ url, key }) => {
@@ -19,11 +19,11 @@ test.beforeEach(async ({ page }) => {
 
 async function signInAndOpenDashboard(page) {
   await page.goto('/');
-  const result = await page.evaluate(async ({ url, key, email, password }) => {
+  const result = await page.evaluate(async ({ url, key, phone, password }) => {
     const client = window.supabase.createClient(url, key);
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    const { data, error } = await client.auth.signInWithPassword({ phone, password });
     return { signedIn: Boolean(data.session), error: error?.message || null };
-  }, { url: localUrl, key: anonKey, email, password });
+  }, { url: localUrl, key: anonKey, phone, password });
   expect(result.error, result.error || 'Supabase Auth sign-in failed').toBeNull();
   expect(result.signedIn).toBe(true);
   await page.reload();
