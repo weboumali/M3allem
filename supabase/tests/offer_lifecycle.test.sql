@@ -1,7 +1,7 @@
 -- Run with: supabase test db
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 BEGIN;
-SELECT plan(7);
+SELECT plan(8);
 
 INSERT INTO auth.users(
   id,aud,role,email,encrypted_password,email_confirmed_at,
@@ -70,14 +70,24 @@ SELECT is(
  'notification and offer share the same authoritative expiry timestamp'
 );
 
-UPDATE public.lead_offers
-SET expires_at=clock_timestamp()-interval '1 second'
-WHERE id=(SELECT offer_id FROM lifecycle_result);
+-- Move both timestamps together so the row remains valid under
+-- CHECK (expires_at > offered_at), while making the offer unambiguously due.
+UPDATE public.lead_offers AS lo
+SET offered_at = t.due_at - interval '26 minutes',
+    expires_at = t.due_at
+FROM (SELECT clock_timestamp() - interval '1 second' AS due_at) AS t
+WHERE lo.id=(SELECT offer_id FROM lifecycle_result);
 
 SELECT is(
  app_private.expire_due_lead_offers(),
  1,
  'expiry worker processes the due offer exactly once'
+);
+
+SELECT is(
+ app_private.expire_due_lead_offers(),
+ 0,
+ 'a second expiry-worker pass is idempotent and processes no offer again'
 );
 
 SELECT is(
@@ -95,11 +105,11 @@ SELECT is(
 );
 
 SELECT is(
- (SELECT free_leads_remaining FROM public.artisans
+ (SELECT count(*) FROM public.artisans
   WHERE id IN ('a1400000-0000-4000-8000-000000000001','a1400000-0000-4000-8000-000000000002')
-  ORDER BY id LIMIT 1),
- 5,
- 'dispatch and expiry do not consume free quota'
+    AND free_leads_remaining = 5),
+ 2::bigint,
+ 'dispatch and expiry do not consume free quota for either artisan'
 );
 
 SELECT * FROM finish();
