@@ -143,6 +143,26 @@ async function main() {
     if (race.original_status==='rejected') assert(race.active_assignments===0 && race.open_offers===1,'rejection did not leave exactly one next offer');
     assert(outcomes.some(x=>x.status==='fulfilled'),'both competing operations failed');
 
+    // Race 3: an already-due offer is accepted while the expiry worker claims it.
+    const req3 = await makeRequest('accept-vs-expire','offered');
+    const offer3 = await makeOffer(req3,artisans[2]);
+    await privileged(
+      "update public.lead_offers set offered_at=clock_timestamp()-interval '2 minutes',expires_at=clock_timestamp()-interval '1 second' where id=$1",
+      [offer3]
+    );
+    const expiryRace = await Promise.allSettled([
+      authCall(users[2],'select public.accept_lead_offer($1,$2) as id',[offer3,randomUUID()]),
+      privileged('select app_private.expire_due_lead_offers() as processed')
+    ]);
+    const expiredState = await privileged(
+      "select (select status from public.lead_offers where id=$1) original_status,(select count(*)::int from public.assignments where request_id=$2 and status in ('assigned','in_progress')) active_assignments,(select count(*)::int from public.lead_offers where request_id=$2 and status='offered') open_offers",
+      [offer3,req3]
+    );
+    assert(expiredState.original_status==='expired','expiry worker did not close the due offer');
+    assert(expiredState.active_assignments===0,'expired offer also created an active assignment');
+    assert(expiredState.open_offers===1,'expiry did not dispatch exactly one next offer');
+    assert(expiryRace.some(x=>x.status==='fulfilled'),'expiry race did not complete either worker or acceptance path');
+
     // Burst dispatch: requests and artisan rows are locked by independent sessions.
     const burst = [];
     for (let i=0;i<REQUESTS;i++) burst.push(await makeRequest('burst-'+i,'verified'));
@@ -186,6 +206,7 @@ async function main() {
       status:'PASS',run_id:tag,requests:REQUESTS,artisans:ARTISANS,rounds:ROUNDS,
       same_offer_acceptance:{assignment_id:accepts[0].id,quota_after:once.quota,ledger_events:once.ledger,elapsed_ms:acceptRaceMs},
       accept_vs_reject:race,
+      accept_vs_expire:expiredState,
       concurrent_dispatch:coverage,
       latency_ms:{p50:percentile(durations,.50),p95:percentile(durations,.95),p99:percentile(durations,.99),max:Number(Math.max(...durations).toFixed(2))},
       note:'Measurements are from an isolated local database and are not a production capacity claim.'
