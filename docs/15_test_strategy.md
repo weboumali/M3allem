@@ -54,7 +54,7 @@
 - عرضان مختلفان للطلب نفسه.
 - قبول مقابل expiry/reject.
 - restore drill ومراقبة cron وEdge Functions.
-- لم تثبت هذه الطبقات بعد.
+- P1-A harness موجود في main؛ ثلاث دورات محلية مستقلة نجحت في Run 76. لا تزال سباقات عرضين لنفس الطلب وFIFO/no-lost-request بحاجة إلى assertions صريحة.
 
 ## 3. نتائج التحقق بعد إغلاق P0
 
@@ -113,3 +113,16 @@
 - توثيق أي اختبارات مستثناة أو غير متاحة.
 
 **الوضع الحالي:** Run 59 وRun 60 اجتازا jobs الثلاثة: فحص الواجهة، واختبارات قاعدة البيانات، واختبارات لوحة الحرفي E2E. اختبارات التزامن/الحمل والاستعادة والمراجعة الأمنية والتشغيل الفعلي للقنوات الخارجية غير مثبتة.
+
+
+## 7. P1-A repeated concurrency run — Run 76
+
+[Run 53143132938](https://github.com/weboumali/M3allem/actions/runs/53143132938) على commit `f3b7285bcfae2e471f71ad3f584382592cf65bc2` — جميع jobs الأربعة PASS:
+- `database-tests`: PASS.
+- `frontend-syntax`: PASS.
+- `artisan-dashboard-e2e`: PASS.
+- `concurrency-load`: PASS؛ شغّل harness ثلاث مرات مستقلة، وجميعها أعادت `status: PASS`.
+
+كل دورة اختبرت 32 طلباً و8 حرفيين، ونجحت في same-offer idempotency وaccept-vs-reject وaccept-vs-expire و32/32 dispatch coverage. p50: 98.35ms / 99.92ms / 103.39ms، وp95: 138.51ms / 143.79ms / 139.05ms. هذه أرقام Supabase محلي معزول وليست SLA أو تقديراً لسعة الإنتاج.
+
+Artifact ID: `18402273576`. يثبت هذا تكرار السيناريوهات الموجودة فقط؛ لا يغلق P1-A قبل اختبار عرضين متنافسين لطلب واحد والتحقق الصريح من FIFO وعدم فقد الطلبات المؤجلة.
