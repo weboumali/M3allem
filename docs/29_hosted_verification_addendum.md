@@ -99,3 +99,25 @@
 - PR #18 دُمج في `main` بعد نجاح الوظائف الأربع في Run `53143681064`. أظهر `list_migrations` أن migration `20270101140000` مطبقة على Supabase المستضاف؛ وأكد استعلام read-only تفعيل RLS ومنع anon/authenticated من قراءة الجدول وعدم وجود مستخدم Auth.
 - PR #17 ما زال مفتوحاً. فشل Run `53143809312` لأن harness حاول إنشاء عرضين مفتوحين للطلب نفسه، وهو ما يمنعه القيد الفريد `lead_offers_one_open_offer_per_request`. تم تعديل الاختبار في commit `10291f8bd1caad5902b799edc256bfc6e6c09902` لاختبار منع العرض المكرر. لا يُعلن إغلاق P1-A حتى تنجح إعادة CI وتُراجع نتيجة FIFO.
 - لم يتم إنشاء مستخدم Auth إداري، أو إرسال WhatsApp، أو نشر notification worker، أو تعديل بيانات الإنتاج.
+
+
+## 6. فحص تشغيلي وأمني إضافي — 2027-01-01
+
+### الجدولة والإشعارات
+
+- `pg_cron` مثبت ومفعّل، ويوجد job نشط واحد باسم `m3allem-expire-due-lead-offers` يعمل كل دقيقة لاستدعاء `public.expire_due_lead_offers()`.
+- `pg_net` متاح في قائمة الامتدادات لكنه **غير مثبت** حالياً. امتداد Supabase Vault مثبت.
+- `notification_jobs` لا يحتوي على أي jobs وقت الفحص، ولا توجد Edge Function worker منشورة. لا يوجد إرسال أحداث عمل مثبت.
+- نتيجة ذلك: جدولة انتهاء العروض موجودة، لكن جدولة عامل الإشعارات غير موجودة. قبل إعداد cron للـworker، يلزم تثبيت آلية استدعاء موثوقة وتخزين مفتاح الاستدعاء في Vault وفق دليل Supabase الرسمي، وعدم وضع service key في نص SQL أو Git.
+
+### Supabase Security Advisor
+
+- تحذير `anon_security_definer_function_executable` يخص `create_customer_request` و`track_customer_request`. كلاهما مقصود أن يكون متاحاً لمسار العميل الضيف، لكن يلزم استمرار اختبار التحقق من المدخلات، entropy رمز التتبع، منع إساءة الاستخدام/rate limiting، وعدم تسريب PII.
+- تحذير `authenticated_security_definer_function_executable` يشمل الدالتين السابقتين و`is_current_user_admin()`. الأخيرة متاحة لـauthenticated فقط وتعيد boolean بعد التحقق من Auth confirmation والعضوية النشطة؛ لا تمنح وصولاً مباشراً إلى صف العضوية.
+- تنبيه `rls_enabled_no_policy` على `app_private.admin_memberships` مقصود: الجدول deny-by-default، ولا نضيف policy عامة لمجرد إسكات التنبيه.
+- Performance Advisor رصد فهرسين متطابقين على `public.assignments`: `assignments_one_active_per_request` و`assignments_one_active_per_request_idx`. الأول أُنشئ في المخطط الأساسي، والثاني أضيف في migration لاحقة كحاجز إضافي؛ يجب الإبقاء على واحد فقط بعد تعديل اختبار pgTAP ومراجعة migration history، عبر migration منفصلة واختبار CI قبل أي تغيير مستضاف.
+- رصد Advisor أيضاً 22 فهرساً غير مستخدم. لا تُحذف هذه الفهارس تلقائياً؛ قد يكون سبب عدم الاستخدام قلة الحمل أو قصر فترة الإحصاء. يلزم قياس الاستخدام على مدى أطول وتحليل خطط الاستعلامات قبل أي حذف.
+
+### قرار عدم التغيير
+
+هذا الفحص قرائي فقط. لم يتم تثبيت امتداد، أو تعديل cron، أو حذف فهرس، أو تغيير صلاحيات RPC، أو نشر worker، أو قراءة/تعديل الأسرار.
