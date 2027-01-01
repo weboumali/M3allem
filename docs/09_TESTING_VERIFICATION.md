@@ -60,6 +60,7 @@
 - [Run 92](https://github.com/weboumali/M3allem/actions/runs/53146894474)
 - [PR #27](https://github.com/weboumali/M3allem/pull/27)
 - [CI PR #27](https://github.com/weboumali/M3allem/actions/runs/53171679680)
+- [UX / customer journey Run 130](https://github.com/weboumali/M3allem/actions/runs/53163253242)
 
 ## 6. قيود الاختبارات الحالية
 
