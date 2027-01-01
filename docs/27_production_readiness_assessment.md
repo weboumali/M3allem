@@ -5,6 +5,10 @@
 **Supabase project:** `svmmvvpnsldkaezkiztr`  
 **Scope:** Read-only review of repository state, selected hosted Supabase metadata/catalog, deployed Edge Function metadata and source, and available CI evidence.
 
+## Latest revalidation pointer
+
+The hosted P1-C and P2-A evidence was rechecked after this baseline. See [docs/29_hosted_verification_addendum.md](29_hosted_verification_addendum.md) for current membership grants, Auth account count, deployed admin-api state, notification queue schema and remaining gates. The original NO-GO decision remains in force.
+
 ## Executive decision
 
 **Status: NO-GO for a public production launch at this assessment point.**
