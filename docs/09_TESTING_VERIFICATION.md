@@ -6,7 +6,7 @@
 
 ## 1. مبدأ الإثبات
 
-وجود ملف اختبار لا يعني تشغيله. نجاح job يثبت assertions التي نفذها ذلك job على البيئة المحددة فقط. لا يثبت تلقائياً سلامة الإنتاج أو سعة طويلة المدى أو تكامل مزود خارجي.
+وجود ملف اختبار لا يعني تشغيله. نجاح job يثبت شروط الاختبار التي تحقق منها ذلك job على البيئة المحددة فقط. لا يثبت تلقائياً سلامة الإنتاج أو سعة طويلة المدى أو تكامل مزود خارجي.
 
 كل دليل يجب أن يرتبط بـcommit وrun ID وبيئة ونطاق وقيود.
 
@@ -15,7 +15,7 @@
 | الطبقة | الأدوات/المسارات | ما تثبته |
 |---|---|---|
 | Static frontend | HTML parser + Node `--check` | syntax وIDs فريدة |
-| Database | Supabase CLI + pgTAP | migrations وقيود SQL وRLS/RPC التي تغطيها assertions |
+| Database | Supabase CLI + pgTAP | migrations وقيود SQL وRLS/RPC التي تغطيها شروط الاختبار |
 | Browser mock | Playwright | سلوك DOM مع Supabase mock |
 | Browser integration | Playwright + Supabase local | Auth/RLS/RPC ودورة UI على بيانات اصطناعية |
 | Concurrency | Node `pg` + اتصالات مستقلة | سباقات محددة وinvariants ضمن حمل محلي |
@@ -41,7 +41,7 @@
 |---|---|
 | `database-tests` | تشغيل Supabase محلي وpgTAP |
 | `frontend-syntax` | فحص JavaScript المضمن وتكرار HTML IDs، وdeno check لعامل الإشعارات |
-| `artisan-dashboard-e2e` | fixtures محلية وChromium واختبارات Playwright |
+| `artisan-dashboard-e2e` | بيانات اختبار ثابتة محلية وChromium واختبارات Playwright |
 | `concurrency-load` | queue concurrency ثم ثلاث دورات harness مستقلة |
 
 ## 5. أدلة مرجعية
@@ -49,7 +49,7 @@
 | الدليل | النتيجة | ما يثبته / لا يثبته |
 |---|---|---|
 | Run 84 — 53145671735 | 4 jobs PASS | ثلاث دورات محلية؛ 32/32 dispatch؛ قيد عرض واحد؛ FIFO متتابع لأربعة طلبات؛ لا يثبت production capacity |
-| Run 92 — 53146894474 | 4 jobs PASS | 23 assertion لعامل الإشعارات و20 claim فريداً عبر 4 عمال؛ لا يثبت إرسال Meta |
+| Run 92 — 53146894474 | 4 jobs PASS | 23 تحققاً اختبارياً لعامل الإشعارات و20 claim فريداً عبر 4 عمال؛ لا يثبت إرسال Meta |
 | PR #27 CI — 53171679680 | جميع الوظائف الأربعة PASS وفق سجل العمل | يشمل إصلاح تسجيل الحرفي واختبارات DB/الواجهة/التزامن؛ لا يثبت WhatsApp حقيقياً |
 | UX / customer journey — Run 130 (53163253242) | 4 jobs PASS وفق سجل التحقق | شمل اختبارات واجهة الحرفي ورحلة العميل التكاملية، ومنها فشل localStorage والنسخ الاحتياطي؛ لا يثبت مراجعة بصرية يدوية شاملة أو تسليم OTP/WhatsApp حقيقياً |
 | Vercel deployment بعد دمج PR #27 | READY / production وفق فحص النشر | يثبت النشر، لا الإطلاق العام ولا اكتمال تكاملات Supabase |
@@ -65,8 +65,8 @@
 ## 6. قيود الاختبارات الحالية
 
 - Run 84 يستخدم Supabase محلياً معزولاً؛ قياسات latency ليست SLA أو توقع سعة إنتاج.
-- FIFO المختبر متتابع لأربعة طلبات، ولا يثبت العدالة تحت منافسة مستمرة أو غياب starvation.
-- لا يوجد backup/restore drill موثق.
+- FIFO المختبر متتابع لأربعة طلبات، ولا يثبت العدالة تحت منافسة مستمرة أو غياب حرمان المهام من التنفيذ.
+- لا يوجد النسخ الاحتياطي وتمرين استعادة النسخ الاحتياطية موثق.
 - لا توجد مراجعة أمنية مستقلة موثقة.
 - لا يوجد إرسال WhatsApp OTP حقيقي مثبت.
 - لا يوجد إرسال إشعارات أعمال فعلي مثبت أو جدولة worker.
