@@ -18,6 +18,15 @@ async function main() {
   const password = crypto.randomBytes(24).toString('hex');
   const created = await admin.auth.admin.createUser({ phone, password, phone_confirm: true });
   if (created.error || !created.data.user) throw created.error || new Error('Auth fixture user was not created.');
+  const registrationPhone = '+2127' + crypto.randomInt(10000000, 99999999);
+  const registrationPassword = crypto.randomBytes(24).toString('hex');
+  const registrationUser = await admin.auth.admin.createUser({
+    phone: registrationPhone, password: registrationPassword, phone_confirm: true
+  });
+  if (registrationUser.error || !registrationUser.data.user) {
+    await admin.auth.admin.deleteUser(created.data.user.id);
+    throw registrationUser.error || new Error('Artisan registration fixture user was not created.');
+  }
 
   try {
     await db.connect();
@@ -30,6 +39,7 @@ async function main() {
     if (!catalog.rows[0]?.neighborhood_id) throw new Error('Fes plumbing catalog fixture is missing.');
     const { trade_id, city_id, neighborhood_id } = catalog.rows[0];
     const userId = created.data.user.id;
+    const registrationUserId = registrationUser.data.user.id;
 
     await db.query('begin');
     await db.query(
@@ -39,6 +49,11 @@ async function main() {
          set full_name = excluded.full_name,
              phone_e164 = excluded.phone_e164`,
       [userId, 'حرفي اختبار تكاملي', phone]
+    );
+    await db.query(
+      `insert into public.profiles(id,full_name,phone_e164)
+       values($1,$2,$3)`,
+      [registrationUserId, 'حساب تسجيل حرفي جديد', registrationPhone]
     );
     const artisan = await db.query(
       `insert into public.artisans(user_id,trade_id,city_id,display_name,status)
@@ -71,11 +86,15 @@ async function main() {
 
     process.stdout.write(`::add-mask::${password}\n`);
     fs.appendFileSync(process.env.GITHUB_ENV,
-      `M3ALLEM_E2E_PHONE=${phone}\nM3ALLEM_E2E_PASSWORD=${password}\nM3ALLEM_E2E_ARTISAN_ID=${artisanId}\n`);
+      `M3ALLEM_E2E_PHONE=${phone}\nM3ALLEM_E2E_PASSWORD=${password}\nM3ALLEM_E2E_ARTISAN_ID=${artisanId}\n` +
+      `M3ALLEM_E2E_REGISTRATION_USER_ID=${registrationUserId}\n` +
+      `M3ALLEM_E2E_REGISTRATION_PHONE=${registrationPhone}\n` +
+      `M3ALLEM_E2E_REGISTRATION_PASSWORD=${registrationPassword}\n`);
     process.stdout.write('Seeded isolated local Auth, artisan, two requests and two offers. Credentials were masked from logs.\n');
   } catch (error) {
     try { await db.query('rollback'); } catch {}
     await admin.auth.admin.deleteUser(created.data.user.id);
+    await admin.auth.admin.deleteUser(registrationUser.data.user.id);
     throw error;
   } finally {
     await db.end();
