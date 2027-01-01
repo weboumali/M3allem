@@ -246,7 +246,7 @@
             <div id="clientNavLinks" class="desktop-nav mode-active items-center gap-5">
                 <a href="#c-services" class="text-slate-700 hover:text-primary-600 font-medium transition text-sm">الخدمات</a>
                 <a href="#c-how" class="text-slate-700 hover:text-primary-600 font-medium transition text-sm">كيف نعمل</a>
-                <a href="#c-trust" class="text-slate-700 hover:text-primary-600 font-medium transition text-sm">التوثيق</a>
+                 
                 <a href="#c-track" class="text-slate-700 hover:text-primary-600 font-medium transition text-sm">تتبع الطلب</a>
                 <a href="#c-faq" class="text-slate-700 hover:text-primary-600 font-medium transition text-sm">الأسئلة</a>
             </div>
@@ -270,7 +270,7 @@
             <div id="clientMobileLinks" class="flex flex-col gap-1">
                 <a href="#c-services" class="text-slate-700 hover:bg-slate-50 font-medium py-2.5 px-3 rounded-lg">الخدمات</a>
                 <a href="#c-how" class="text-slate-700 hover:bg-slate-50 font-medium py-2.5 px-3 rounded-lg">كيف نعمل</a>
-                <a href="#c-trust" class="text-slate-700 hover:bg-slate-50 font-medium py-2.5 px-3 rounded-lg">التوثيق</a>
+                 
                 <a href="#c-track" class="text-slate-700 hover:bg-slate-50 font-medium py-2.5 px-3 rounded-lg">تتبع الطلب</a>
                 <a href="#c-faq" class="text-slate-700 hover:bg-slate-50 font-medium py-2.5 px-3 rounded-lg">الأسئلة</a>
             </div>
@@ -625,9 +625,9 @@
             <div class="text-center max-w-2xl mx-auto mb-16 reveal">
                 <span class="text-primary-600 font-bold text-sm uppercase tracking-wider">كيف نعمل</span>
                 <h2 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 mt-3 mb-4">
-                    4 خطوات فقط، وخدمتك جاهزة
+                    ابدأ بطلبك، وتابع حالته
                 </h2>
-                <p class="text-lg text-slate-600">عملية بسيطة وآمنة — بدون تعقيد</p>
+                <p class="text-lg text-slate-600">سنراجع طلبك ونعمل على إسناده إلى حرفي مناسب عند توفره.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -639,18 +639,18 @@
                             <span class="absolute -top-2 -right-2 w-7 h-7 bg-primary-700 text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-2">اختر الخدمة</h3>
-                        <p class="text-slate-600 text-sm leading-relaxed">حدد نوع الخدمة وموقعك، وسنعرض لك أفضل الحرفيين القريبين منك</p>
+                        <p class="text-slate-600 text-sm leading-relaxed">حدد نوع الخدمة والمدينة والحي.</p>
                     </div>
                 </div>
 
                 <div class="reveal">
                     <div class="bg-white rounded-2xl p-7 text-center card-hover border border-slate-200 h-full">
                         <div class="w-16 h-16 bg-accent-100 rounded-2xl flex items-center justify-center mx-auto mb-5 relative">
-                            <i class="fab fa-whatsapp text-accent-600 text-2xl"></i>
+                            <i class="fas fa-clipboard-check text-accent-600 text-2xl"></i>
                             <span class="absolute -top-2 -right-2 w-7 h-7 bg-accent-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
                         </div>
-                        <h3 class="text-lg font-bold text-slate-900 mb-2">تأكيد الموعد</h3>
-                        <p class="text-slate-600 text-sm leading-relaxed">نراجع بيانات الطلب أولاً، ثم نبدأ البحث عن حرفي مناسب عند توفره</p>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">مراجعة الطلب</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">أضف وصفاً لما تحتاج إليه. نراجع الطلب قبل البحث عن حرفي مناسب عند توفره.</p>
                     </div>
                 </div>
 
@@ -661,7 +661,7 @@
                             <span class="absolute -top-2 -right-2 w-7 h-7 bg-emerald-600 text-white rounded-full flex items-center justify-center text-xs font-bold">3</span>
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-2">إتمام الخدمة</h3>
-                        <p class="text-slate-600 text-sm leading-relaxed">ينفذ الحرفي الخدمة في الموعد المتفق عليه — وتدفع له مباشرة</p>
+                        <p class="text-slate-600 text-sm leading-relaxed">إذا أُسند الطلب، تتفق مع الحرفي مباشرة على تفاصيل الخدمة والثمن وطريقة الدفع.</p>
                     </div>
                 </div>
 
@@ -685,8 +685,8 @@
         </div>
     </section>
 
-    <!-- TRUST LEVELS -->
-    <section id="c-trust" class="section-padding bg-slate-50">
+    <!-- TRUST LEVELS: hidden until verification levels are operationally defined and evidenced. -->
+    <section id="c-trust" class="hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <div class="text-center max-w-2xl mx-auto mb-16 reveal">
@@ -788,7 +788,7 @@
     </section>
 
     <!-- STATS -->
-    <section class="py-16 bg-gradient-to-r from-primary-800 to-primary-700 relative overflow-hidden">
+    <section class="hidden">
         <div class="absolute inset-0 hero-pattern"></div>
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 text-center text-white">
@@ -2705,7 +2705,7 @@ async function loadCustomerTracking(token) {
         const copy = [
             ['تم استلام الطلب','تم حفظ طلبك بنجاح. سيخضع للتحقق قبل بدء البحث عن حرفي.'],
             ['قيد التحقق','طلبك قيد التحقق أو البحث عن حرفي مناسب في منطقتك.'],
-            ['تم الإسناد','تم إسناد طلبك. سيتواصل معك فريق الخدمة لتنسيق الخطوة التالية.']
+            ['تم الإسناد','تم إسناد طلبك إلى حرفي مناسب. تابع حالة طلبك هنا.']
         ][state];
         const status = document.getElementById('trackStatusText');
         status.replaceChildren();
