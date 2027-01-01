@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 -- Requires pgTAP in the local Supabase test database.
 BEGIN;
-SELECT plan(10);
+SELECT plan(13);
 SELECT ok(
   (SELECT count(*) = 17 AND bool_and(c.relrowsecurity)
    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
@@ -29,8 +29,22 @@ SELECT ok(
   EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='requests_city_neighborhood_idx'),
   'request composite location FK is indexed'
 );
-
--- Verify that catalog rows exist and are readable through the public catalog API.
+SELECT ok(
+  EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='assignments_one_active_per_request_idx'),
+  'database prevents more than one active assignment per request'
+);
+SELECT like(
+  (SELECT pg_get_expr(polwithcheck,polrelid) FROM pg_policy
+   WHERE polrelid='public.requests'::regclass AND polname='requests_insert_anon'),
+  '%requests.city_id%',
+  'guest request policy explicitly compares neighborhood city to request city'
+);
+SELECT like(
+  (SELECT pg_get_expr(polwithcheck,polrelid) FROM pg_policy
+   WHERE polrelid='public.requests'::regclass AND polname='requests_insert_authenticated'),
+  '%requests.city_id%',
+  'authenticated request policy explicitly compares neighborhood city to request city'
+);
 SELECT is((SELECT count(*)::integer FROM public.trades WHERE is_active), 6,
   'six initial active trades are seeded');
 SELECT * FROM finish();
