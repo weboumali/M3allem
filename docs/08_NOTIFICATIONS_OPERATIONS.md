@@ -9,7 +9,7 @@
 | القناة | الغرض | المالك |
 |---|---|---|
 | WhatsApp OTP | تسليم رمز أنشأه Supabase Auth | `whatsapp-auth-hook`؛ الوثيقة 05 |
-| WhatsApp business notification | إشعار حرفي بوجود عرض/فرصة | `notification-worker` |
+| WhatsApp business notification | إشعار حرفي بوجود عرض طلب خدمة/فرصة عمل | `notification-worker` |
 
 نجاح OTP لا يثبت تشغيل إشعارات الطلبات، والعكس صحيح.
 
@@ -18,7 +18,7 @@
 ```text
 Business transaction
   → notification_jobs (idempotency key)
-  → claim_notification_jobs (atomic claim / lease)
+  → claim_notification_jobs (استلام ذري للمهمة / حجز مؤقت)
   → notification-worker Edge Function
   → Meta WhatsApp Cloud API
   → complete / retry / fail / cancel
@@ -34,14 +34,14 @@ Business transaction
 | السلوك | الضابط الحالي |
 |---|---|
 | Claim | دفعة حتى 10 jobs، lease افتراضي 90 ثانية |
-| Retry | backoff تصاعدي؛ وفق قواعد DB/worker |
+| Retry | تأخير تصاعدي بين محاولات إعادة المحاولة؛ وفق قواعد DB/worker |
 | فشل نهائي | بعد حد المحاولات المحدد في التنفيذ (افتراضي خمس محاولات) |
 | Idempotency | مفتاح فريد للحدث |
 | Fencing | lease_token يمنع stale worker من الإكمال |
 | Cancel | إذا لم يعد العرض actionable |
 | Logging | عدادات وحالات تقنية؛ يمنع OTP/phone/token/payload حساس |
 
-لا يعني إنشاء job أو إكمال claim وصول الرسالة للمستلم. دليل التسليم هو receipt موفر الرسائل مع متابعة الحالة حيث تتوفر.
+لا يعني إنشاء job أو إكمال claim وصول الرسالة للمستلم. دليل التسليم هو إيصال تأكيد الاستلام من مزود الرسائل مع متابعة الحالة حيث تتوفر.
 
 ## 4. حالة النشر
 
@@ -83,7 +83,7 @@ Business transaction
 3. مراجعة سر الاستدعاء والجهة الوحيدة المخولة بتشغيل العامل.
 4. إنشاء Cron آمن بجدول معتمد، بعد موافقة المالك.
 5. إرسال رسالة إلى مستلم تجريبي موافق.
-6. إثبات provider receipt، ومعالجة فشل/timeout/retry.
+6. إثبات إيصال تأكيد الاستلام من المزود، ومعالجة فشل/timeout/retry.
 7. مراقبة queue depth وoldest pending age وretry/fail/cancel وprovider errors.
 8. اختبار alert وإجراء runbook للتعطيل والتدوير.
 
