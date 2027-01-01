@@ -26,9 +26,9 @@
 | `authenticated` لديه SELECT على `admin_memberships` | لا |
 | `authenticated` لديه INSERT على `admin_memberships` | لا |
 | `service_role` لديه SELECT على `admin_memberships` | نعم |
-| RLS على `app_private.admin_memberships` | غير مفعّل في البيئة المستضافة وقت الفحص؛ ترحيل PR #18 مدمج في Git ولم يُطبّق مستضافاً |
+| RLS على `app_private.admin_memberships` | مفعّل مستضافاً؛ لا توجد policies، والوصول المباشر ممنوع |
 
-النتيجة وقت الفحص المستضاف: لا يملك anon أو authenticated صلاحية SQL مباشرة لقراءة أو إنشاء العضويات، وanon لا يستطيع استخدام schema. كان RLS غير مفعّل. أُضيفت المعالجة في migration `20270101140000_p1c_admin_membership_rls_and_auth_confirmation.sql` ضمن PR #18 المدمج، مع اختبارات pgTAP ناجحة على Supabase محلي؛ لكن لم تُطبّق migration على المشروع المستضاف، لذلك لا يجوز وصف RLS بأنه مفعّل في الإنتاج حتى الآن.
+النتيجة بعد إعادة التحقق المستضاف: migration `20270101140000_p1c_admin_membership_rls_and_auth_confirmation.sql` موجودة في سجل migrations المستضاف. RLS مفعّل على الجدول ولا توجد policies؛ وهذا deny-by-default مقصود لأن القراءة تتم داخل دالة SECURITY DEFINER محددة. تأكدت القراءة المباشرة false لكل من anon وauthenticated، وtrue لـservice_role. صلاحية تنفيذ `is_current_user_admin()` ممنوعة عن anon ومسموحة لـauthenticated. أظهر Security Advisor تنبيه `rls_enabled_no_policy` واحداً على هذا الجدول؛ وهو متوقع مع تصميم المنع الافتراضي، ويجب توثيقه لا إضافة policy تسمح بالقراءة.
 
 ### دوال الإدارة والذرية
 
@@ -48,7 +48,7 @@
 
 ### بوابات P1-C المتبقية
 
-1. تطبيق migration `20270101140000_p1c_admin_membership_rls_and_auth_confirmation.sql` على البيئة المستضافة بعد مراجعة النسخ الاحتياطي وخطة التراجع، ثم إعادة فحص grants وRLS ودالة التفويض.
+1. اكتمل تطبيق migration `20270101140000_p1c_admin_membership_rls_and_auth_confirmation.sql` على البيئة المستضافة والتحقق من grants وRLS. يبقى اختبار التفويض بسياقات JWT حقيقية، لأن auth.users لا يحتوي حالياً على أي مستخدم.
 2. اختبارات Edge/API: anon بلا token = 401، JWT غير صالح = 401، مستخدم موثق غير إداري = 403، عضوية معطلة/مفقودة = 403، مدير موثق = 200.
 3. إثبات أن JWT claim الذي تعتمد عليه الدالة يطابق جلسة Auth موثقة فعلياً، بما في ذلك حالات البريد غير المؤكد.
 4. اختبارات تزوير actor، تكرار mutation، انتقالات الحالات، rollback، وسجل التدقيق/ledger.
@@ -96,6 +96,6 @@
 
 ## 5. تحديثات لاحقة للفحص
 
-- PR #18 دُمج في `main` بعد نجاح الوظائف الأربع في Run `53143681064`. التغيير موجود في Git فقط؛ لم يتم تطبيق migration على Supabase المستضاف.
+- PR #18 دُمج في `main` بعد نجاح الوظائف الأربع في Run `53143681064`. أظهر `list_migrations` أن migration `20270101140000` مطبقة على Supabase المستضاف؛ وأكد استعلام read-only تفعيل RLS ومنع anon/authenticated من قراءة الجدول وعدم وجود مستخدم Auth.
 - PR #17 ما زال مفتوحاً. فشل Run `53143809312` لأن harness حاول إنشاء عرضين مفتوحين للطلب نفسه، وهو ما يمنعه القيد الفريد `lead_offers_one_open_offer_per_request`. تم تعديل الاختبار في commit `10291f8bd1caad5902b799edc256bfc6e6c09902` لاختبار منع العرض المكرر. لا يُعلن إغلاق P1-A حتى تنجح إعادة CI وتُراجع نتيجة FIFO.
 - لم يتم إنشاء مستخدم Auth إداري، أو إرسال WhatsApp، أو نشر notification worker، أو تعديل بيانات الإنتاج.
