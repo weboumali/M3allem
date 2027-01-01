@@ -33,16 +33,15 @@ Deno.serve(async (req: Request) => {
     return reply(401, { error: "verified_session_required" });
   }
 
-  const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-  const email = user.email.toLowerCase();
-  const { data: membership, error: membershipError } = await db
-    .schema("app_private").from("admin_memberships")
-    .select("role,is_active").eq("email", email).maybeSingle();
-
+  const callerClient = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: isAdmin, error: membershipError } = await callerClient.rpc("is_current_user_admin");
   if (membershipError) return reply(503, { error: "authorization_unavailable" });
-  if (!membership || !membership.is_active || membership.role !== "admin") {
-    return reply(403, { error: "admin_access_required" });
-  }
+  if (isAdmin !== true) return reply(403, { error: "admin_access_required" });
+
+  const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const urlObj = new URL(req.url);
   const action = req.method === "GET" ? urlObj.searchParams.get("action") : null;
