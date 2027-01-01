@@ -52,8 +52,11 @@ M3allem منصة رقمية مركزية تربط العملاء بالحرفي�
 ## 5. دورة الطلب
 
 ```text
-pending → verified → offered → accepted → assigned
-                                      → in_progress → completed
+requests:
+pending → verified → offered → assigned → in_progress → completed
+
+lead_offers:
+offered → accepted | rejected | expired
 ```
 
 النهايات/الاستثناءات التي تدعمها قواعد النظام تشمل رفض العرض أو انتهاءه، وإعادة التوزيع، و`unassigned` عند نفاد المرشحين. الإلغاء يخضع فقط لمسار موثوق إن كان متاحاً في التنفيذ.
