@@ -118,7 +118,24 @@ async function main() {
     assert(once.assignments===1 && once.ledger===1 && once.quota===4,'same-offer race duplicated assignment, ledger, or quota consumption');
     const acceptRaceMs = Date.now()-t1;
 
-    // Race 2: accept versus reject. Exactly one terminal path wins.
+    // Race 2: two different offers for one request. The request lock must serialize
+    // both accepts so exactly one artisan is assigned and charged/consumed.
+    const reqDifferent = await makeRequest('different-offers-same-request','offered');
+    const offerA = await makeOffer(reqDifferent,artisans[0]);
+    const offerB = await makeOffer(reqDifferent,artisans[1]);
+    const differentOffers = await Promise.allSettled([
+      authCall(users[0],'select public.accept_lead_offer($1,$2) as id',[offerA,randomUUID()]),
+      authCall(users[1],'select public.accept_lead_offer($1,$2) as id',[offerB,randomUUID()])
+    ]);
+    const competingState = await privileged(
+      "select (select count(*)::int from public.lead_offers where request_id=$1 and status='accepted') accepted_offers,(select count(*)::int from public.assignments where request_id=$1 and status in ('assigned','in_progress')) active_assignments,(select count(*)::int from public.financial_ledger where request_id=$1) ledger_events,(select free_leads_remaining from public.artisans where id=$2) artisan_a_quota,(select free_leads_remaining from public.artisans where id=$3) artisan_b_quota",
+      [reqDifferent,artisans[0],artisans[1]]
+    );
+    assert(differentOffers.filter(x=>x.status==='fulfilled').length===1,'two competing offers for one request did not produce exactly one successful acceptance');
+    assert(competingState.accepted_offers===1 && competingState.active_assignments===1,'two offers for one request created multiple accepted offers or active assignments');
+    assert(competingState.ledger_events===1,'competing offers consumed quota or wrote ledger more than once');
+
+    // Race 3: accept versus reject. Exactly one terminal path wins.
     const req2 = await makeRequest('accept-vs-reject','offered');
     const offer2 = await makeOffer(req2,artisans[1]);
     const outcomes = await Promise.allSettled([
@@ -154,6 +171,16 @@ async function main() {
     assert(expiredState.active_assignments===0,'expired offer also created an active assignment');
     assert(expiredState.open_offers===1,'expiry did not dispatch exactly one next offer');
     assert(expiryRace.some(x=>x.status==='fulfilled'),'expiry race did not complete either worker or acceptance path');
+
+    // FIFO check: with no lock contention, the oldest eligible artisan must be selected.
+    const fifoRequests = [];
+    for (let i=0;i<4;i++) {
+      const requestId = await makeRequest('fifo-'+i,'verified');
+      const created = await privileged('select app_private.create_next_offer($1,NULL) as id',[requestId]);
+      const selected = await privileged('select artisan_id from public.lead_offers where id=$1',[created.id]);
+      assert(selected.artisan_id===artisans[0],'FIFO dispatch did not choose the oldest eligible artisan');
+      fifoRequests.push(requestId);
+    }
 
     // Burst dispatch: requests and artisan rows are locked by independent sessions.
     const burst = [];
@@ -197,9 +224,9 @@ async function main() {
     process.stdout.write(JSON.stringify({
       status:'PASS',run_id:tag,requests:REQUESTS,artisans:ARTISANS,rounds:ROUNDS,
       same_offer_acceptance:{assignment_id:accepts[0].id,quota_after:once.quota,ledger_events:once.ledger,elapsed_ms:acceptRaceMs},
-      accept_vs_reject:race,
+      competing_offers_same_request:competingState,\n      accept_vs_reject:race,
       accept_vs_expire:expiredState,
-      concurrent_dispatch:coverage,
+      fifo_oldest_artisan:artisans[0],\n      fifo_requests_checked:fifoRequests.length,\n      concurrent_dispatch:coverage,
       latency_ms:{p50:percentile(durations,.50),p95:percentile(durations,.95),p99:percentile(durations,.99),max:Number(Math.max(...durations).toFixed(2))},
       note:'Measurements are from an isolated local database and are not a production capacity claim.'
     },null,2)+'\n');
