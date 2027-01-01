@@ -488,8 +488,9 @@
                             <input id="clientTrackingSecret" readonly dir="ltr" class="min-w-0 flex-1 text-xs font-mono bg-white border rounded-lg p-2">
                             <button type="button" onclick="copyCustomerTrackingToken()" class="px-3 py-2 bg-slate-200 rounded-lg text-sm font-bold">نسخ</button>
                         </div>
+                        <p id="customerTrackingCopyFeedback" class="text-xs text-slate-600 mt-2" role="status" aria-live="polite"></p>
                     </div>
-                    <p class="text-slate-600 mb-4">تم حفظ الرمز على هذا الجهاز أيضاً. يمكنك استخدامه في قسم تتبع الطلب.</p>
+                    <p id="customerTrackingStorageStatus" class="text-slate-600 mb-4" role="status" aria-live="polite">جارٍ حفظ رمز التتبع على هذا الجهاز…</p>
                     <button onclick="resetClientForm()" class="bg-primary-700 hover:bg-primary-800 text-white font-bold px-6 py-2.5 rounded-lg">طلب جديد</button>
                 </div>
             </div>
@@ -2128,9 +2129,12 @@ async function handleArtisanOfferAction(offerId, action, acceptButton, rejectBut
         const args = action === 'accept'
             ? { p_offer_id: offerId, p_idempotency_key: createDashboardIdempotencyKey() }
             : { p_offer_id: offerId };
-        const { error } = await supabaseClient.rpc(rpc, args);
+        const { data: resultId, error } = await supabaseClient.rpc(rpc, args);
         if (error) throw error;
-        setArtisanDashboardMessage(action === 'accept' ? 'تم تسجيل قبولك للعرض.' : 'تم تسجيل رفضك للعرض.', 'success');
+        if (action === 'accept' && !resultId) {
+            throw new Error('ASSIGNMENT_NOT_CONFIRMED');
+        }
+        setArtisanDashboardMessage(action === 'accept' ? 'تم قبول العرض وإسناد الطلب إليك.' : 'تم تسجيل رفضك للعرض.', 'success');
         await loadArtisanDashboard();
     } catch (error) {
         console.error('تعذر تنفيذ قرار العرض:', error);
@@ -2600,12 +2604,24 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
             p_tracking_token: trackingToken
         });
         if (error || !requestId) throw error || new Error('REQUEST_NOT_CONFIRMED');
-        localStorage.setItem('m3allem.customerTrackingToken', trackingToken);
-        sessionStorage.removeItem('m3allem.pendingCustomerTrackingToken');
         document.getElementById('clientRequestReference').textContent = 'M3-' + requestId.slice(0, 8).toUpperCase();
         document.getElementById('clientTrackingSecret').value = trackingToken;
         document.getElementById('customerTrackingInput').value = trackingToken;
         showClientOrderSuccess();
+
+        // The request is already confirmed by the RPC. Local persistence is a
+        // separate best-effort step and must never turn that success into a
+        // misleading "request failed" message.
+        const storageStatus = document.getElementById('customerTrackingStorageStatus');
+        try {
+            localStorage.setItem('m3allem.customerTrackingToken', trackingToken);
+            sessionStorage.removeItem('m3allem.pendingCustomerTrackingToken');
+            sessionStorage.removeItem('m3allem.customerTrackingToken');
+            storageStatus.textContent = 'تم حفظ الرمز على هذا الجهاز. يمكنك استخدامه لاحقاً في قسم تتبع الطلب.';
+        } catch (storageError) {
+            console.warn('تعذر حفظ رمز التتبع على هذا الجهاز:', storageError);
+            storageStatus.textContent = 'تعذر حفظ الرمز على هذا الجهاز. احتفظ به أو انسخه قبل إغلاق هذه الصفحة.';
+        }
         await loadCustomerTracking(trackingToken);
     } catch (err) {
         console.error('تعذر حفظ طلب العميل:', err);
@@ -2636,8 +2652,35 @@ function resetClientForm() {
 }
 
 async function copyCustomerTrackingToken() {
-    const token = document.getElementById('clientTrackingSecret').value;
-    if (token) await navigator.clipboard.writeText(token);
+    const field = document.getElementById('clientTrackingSecret');
+    const feedback = document.getElementById('customerTrackingCopyFeedback');
+    const token = field.value;
+    if (!token) {
+        feedback.textContent = 'لا يوجد رمز لنسخه.';
+        return;
+    }
+
+    try {
+        if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(token);
+        } else {
+            throw new Error('CLIPBOARD_API_UNAVAILABLE');
+        }
+        feedback.textContent = 'تم نسخ رمز التتبع.';
+    } catch (clipboardError) {
+        // Keep a manual copy path for browsers or contexts without Clipboard API.
+        field.focus();
+        field.select();
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (fallbackError) {
+            copied = false;
+        }
+        feedback.textContent = copied
+            ? 'تم نسخ رمز التتبع.'
+            : 'تعذر النسخ تلقائياً. حدّد الرمز وانسخه يدوياً.';
+    }
 }
 
 async function loadCustomerTracking(token) {
@@ -2799,7 +2842,13 @@ function resetArtisanForm() {
 
 // Restore the last tracking token on this device; the server remains the source of truth.
 window.addEventListener('DOMContentLoaded', () => {
-    const savedToken = localStorage.getItem('m3allem.customerTrackingToken');
+    let savedToken = null;
+    try {
+        savedToken = localStorage.getItem('m3allem.customerTrackingToken')
+            || sessionStorage.getItem('m3allem.customerTrackingToken');
+    } catch (storageError) {
+        console.warn('تعذر استعادة رمز التتبع المحفوظ:', storageError);
+    }
     if (savedToken && /^[a-f0-9]{64}$/.test(savedToken)) {
         document.getElementById('customerTrackingInput').value = savedToken;
         void loadCustomerTracking(savedToken);
