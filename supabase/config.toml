@@ -4,5 +4,14 @@
 enable_signup = true
 enable_confirmations = false
 
+# Supabase Auth requires an enabled SMS provider before it enables phone login.
+# The E2E fixture uses admin-created, phone-confirmed users and password sign-in,
+# so these local-only placeholders are never used to deliver an SMS.
+[auth.sms.twilio]
+enabled = true
+account_sid = "placeholder"
+message_service_sid = "placeholder"
+auth_token = "placeholder"
+
 [functions.whatsapp-auth-hook]
 verify_jwt = false
