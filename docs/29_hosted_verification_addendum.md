@@ -121,3 +121,34 @@
 ### قرار عدم التغيير
 
 هذا الفحص قرائي فقط. لم يتم تثبيت امتداد، أو تعديل cron، أو حذف فهرس، أو تغيير صلاحيات RPC، أو نشر worker، أو قراءة/تعديل الأسرار.
+
+## 7. تصحيح الحالة بعد PR #23 وتهيئة pg_net — 2027-01-01
+
+هذا القسم هو الأحدث ويصحح أوصاف P2-A القديمة في الأقسام 2 و5 و6 أعلاه. تبقى الأقسام السابقة سجلاً تاريخياً لوقت فحصها.
+
+### P1-A
+- PR #17 مدمج في main.
+- Run 84 (53145671735) اجتاز jobs الأربعة وثلاث دورات مستقلة؛ أثبت منع العرض المفتوح المكرر، قبولاً idempotent، FIFO متتابعاً لأربعة طلبات، و32/32 dispatch.
+- لا يثبت هذا اختبار حمل إنتاجياً أو غياب starvation تحت منافسة طويلة.
+
+### P1-C
+- PR #18 وmigration 20270101140000_p1c_admin_membership_rls_and_auth_confirmation.sql مطبقان.
+- RLS مفعّل على app_private.admin_memberships بلا policies عمداً (deny-by-default). لا يملك anon أو authenticated قراءة مباشرة للجدول؛ service_role يملك SELECT.
+- لم يكن هناك أي حساب في auth.users وقت آخر فحص؛ لا يوجد إثبات لدخول مدير فعلي أو نجاح مسار admin API بحساب إداري حقيقي. تبقى اختبارات JWT/Edge API وPII والـmutations مطلوبة.
+
+### P2-A — worker
+- PR #23 مدمج في main (merge commit المختصر 7afa135a).
+- migration 20270101160000_add_notification_worker_leases_and_retries مسجلة في سجل migrations المستضاف.
+- Edge Function notification-worker منشورة ACTIVE مع verify_jwt=false؛ المصادقة داخل handler عبر x-worker-secret.
+- pg_net الإصدار 0.20.4 مثبت في schema extensions. pg_cron وVault متاحان.
+- لا يوجد Cron job لعامل الإشعارات، ولا jobs وقت الفحص، ولا دليل على أسرار Meta مهيأة أو قالب معتمد أو إرسال حقيقي.
+- لم تُقرأ قيم الأسرار ولم تُنشأ أو تُكشف أي مفاتيح. لم يتم إرسال رسائل.
+
+### قرار الجاهزية
+- P1-A: اجتاز مجموعة assertions المحددة في Run 84؛ لا يساوي إثبات سعة إنتاجية.
+- P1-C: IMPLEMENTED / DEPLOYED — NOT VERIFIED END-TO-END.
+- P2-A: CORE IMPLEMENTED / DEPLOYED — NOT OPERATIONALLY ENABLED.
+- قرار الإطلاق العام يبقى **NO-GO** حتى إغلاق فجوات P0 وفجوات P1 المرتبطة بنطاق الإطلاق أو توثيق استثنائها بقرار مخاطر صريح.
+
+### حدود هذا التحديث
+هذا تحديث توثيقي مبني على نتائج CI والتحقق المستضاف الموصوفة أعلاه. لم يتم تعديل قاعدة الإنتاج أو أسرارها أو Cron أو Edge Function، ولم يتم إرسال رسائل حقيقية.
