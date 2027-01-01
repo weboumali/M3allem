@@ -12,6 +12,14 @@ test.beforeEach(async ({ page }) => {
   if (!localUrl || !anonKey || !phone || !password || !dbUrl || !artisanId) {
     throw new Error('Local Supabase integration environment is incomplete.');
   }
+
+  // Preserve browser-side failures in CI output so dashboard initialization
+  // errors are actionable instead of appearing only as a hidden element.
+  page.on('pageerror', error => console.error('[E2E pageerror]', error.stack || error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') console.error('[E2E browser console]', message.text());
+  });
+
   await page.addInitScript(({ url, key }) => {
     window.__M3ALLEM_SUPABASE_CONFIG__ = { url, anonKey: key };
   }, { url: localUrl, key: anonKey });
@@ -27,7 +35,13 @@ async function signInAndOpenDashboard(page) {
   expect(result.error, result.error || 'Supabase Auth sign-in failed').toBeNull();
   expect(result.signedIn).toBe(true);
   await page.reload();
-  await expect(page.locator('#artisanDashboardContent')).toBeVisible({ timeout: 15000 });
+  const dashboardMessage = page.locator('#artisanDashboardMessage');
+  try {
+    await expect(page.locator('#artisanDashboardContent')).toBeVisible({ timeout: 15000 });
+  } catch (error) {
+    const diagnostic = await dashboardMessage.textContent().catch(() => '(dashboard message unavailable)');
+    throw new Error(`Dashboard did not initialize after session restore. UI message: ${diagnostic || '(empty)'}`, { cause: error });
+  }
   await expect(page.locator('#artisanDashboardWelcome')).toContainText('حرفي اختبار تكاملي');
 }
 
