@@ -2804,11 +2804,6 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
     try {
         const { tradeId, cityId, neighborhoodIds: validNeighborhoodIds } =
             await getArtisanCatalogIds(tradeSlug, citySlug, neighborhoodIds);
-        const { error: profileError } = await supabaseClient.from('profiles')
-            .update({ full_name: fullName, phone_e164: phone })
-            .eq('id', user.id);
-        if (profileError) throw profileError;
-
         const { data: artisanId, error } = await supabaseClient.rpc('register_artisan_with_service_areas', {
             p_trade_id: tradeId,
             p_city_id: cityId,
@@ -2818,6 +2813,16 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
             p_experience_years: experienceYears
         });
         if (error || !artisanId) throw error || new Error('ARTISAN_REGISTRATION_NOT_CONFIRMED');
+
+        // The artisan and coverage rows are committed atomically by the RPC.
+        // Profile metadata is secondary and must not make a successful
+        // registration appear to have failed.
+        const { error: profileError } = await supabaseClient.from('profiles')
+            .update({ full_name: fullName, phone_e164: phone })
+            .eq('id', user.id);
+        if (profileError) {
+            console.warn('تم إنشاء ملف الحرفي لكن تعذر تحديث بيانات الملف الشخصي:', profileError);
+        }
         await setArtisanAuthenticated(user);
     } catch (err) {
         console.error('تعذر حفظ تسجيل الحرفي:', err);
