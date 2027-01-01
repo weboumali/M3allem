@@ -44,6 +44,7 @@
 | [28_production_readiness_gap_register](28_production_readiness_gap_register.md) | سجل فجوات الإطلاق ومعايير الإغلاق | سجل متابعة |
 | [29_hosted_verification_addendum](29_hosted_verification_addendum.md) | إعادة تحقق مستضافة لـP1-C وP2-A | أدلة تشغيلية |
 | [30_brand_agnostic_architecture](30_brand_agnostic_architecture.md) | فصل الهوية التجارية والنطاق عن منطق المنصة | قرار معماري |
+| [32_notification_worker_p2a](32_notification_worker_p2a.md) | نواة عامل الإشعارات، القالب العربي وخطة التشغيل | تنفيذ وتشغيل |
 
 ## قواعد قراءة الحالة
 
