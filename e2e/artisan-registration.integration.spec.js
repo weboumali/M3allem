@@ -32,7 +32,9 @@ test('new phone-confirmed user submits artisan profile and reaches pending revie
 
   expect(auth.error, auth.error || 'Fresh fixture sign-in failed').toBeNull();
   expect(auth.userId).toBe(userId);
-  expect(auth.phone).toBe(phone);
+  // Supabase Auth canonicalizes Moroccan phone values by stripping the leading '+'.
+  // The application normalizes this back to E.164 before populating the registration form.
+  expect(auth.phone).toBe(phone.replace(/^\+/, ''));
 
   await page.reload();
   await page.getByRole('tab', { name: /حرفي/ }).click();
