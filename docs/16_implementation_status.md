@@ -1,6 +1,6 @@
 # 16 — حالة التنفيذ الفعلية
 
-- تاريخ الحالة: 2027-01-01 (بعد إغلاق P1-A وبدء P1-B)
+- تاريخ الحالة: 2027-01-01 (بعد دمج P1-B وبدء P1-C)
 - المستودع: `weboumali/M3allem`
 - PR #5: [دمج سلامة الطلب والتعيين](https://github.com/weboumali/M3allem/pull/5) — merge commit `37c947bbd6c17ab00c04f37874ddf077589690ef`.
 - PR #6: [دمج سلامة دورة العرض](https://github.com/weboumali/M3allem/pull/6) — merge commit `030dc9047ca754f2a99437bd327ad762d33a762a`.
@@ -29,7 +29,7 @@
 | Artisan dashboard Read API | IMPLEMENTED / SECURITY CHECKED | تحقق من الهوية والملكية وحجب PII قبل التعيين |
 | Artisan dashboard UI | IMPLEMENTED / MOCK E2E PASS | الواجهة والعمليات متصلة؛ أربعة اختبارات mock ناجحة |
 | Artisan dashboard integration | PASS IN CI | `artisan-dashboard-e2e` PASS في Run 59 وRun 60 على Supabase محلي معزول |
-| Admin dashboard | NOT IMPLEMENTED | العمليات الإدارية عبر RPC فقط |
+| Admin dashboard | IN PROGRESS — SECURITY CONTRACT | العقود الحالية موجودة جزئياً؛ مصدر عضوية الإدارة وواجهة القراءة والتدقيق قيد البناء |
 | Business notification sender | NOT IMPLEMENTED | notification_jobs queue فقط |
 | Database pgTAP in CI | PASS | Run 59 وRun 60؛ job `database-tests` |
 | Frontend syntax CI | PASS | Run 59 وRun 60؛ job `frontend-syntax` |
