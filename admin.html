@@ -48,7 +48,7 @@ async function load(){
 }
 function render(items){
  if(!items.length){$('rows').innerHTML='<p class="p-8 text-center text-slate-500">لا توجد سجلات في هذه الصفحة.</p>';return;}
- const cols={artisans:['display_name','phone','status','verification_level','created_at'],requests:['request_reference','customer_name','customer_phone_e164','status','created_at'],disputes:['id','status','reason','created_at'],audit:['action_type','target_type','target_id','reason','created_at']}[tab];
+ const cols={artisans:['display_name','status','verification_level','created_at'],requests:['id','customer_name','customer_phone_e164','status','created_at'],disputes:['id','status','reason','created_at'],audit:['action_type','target_type','target_id','reason','created_at']}[tab];
  $('rows').innerHTML='<table class="min-w-full text-sm"><thead><tr>'+cols.map(c=>'<th class="text-right bg-slate-50 p-3">'+esc(c)+'</th>').join('')+(tab==='artisans'||tab==='disputes'?'<th class="p-3">إجراء</th>':'')+'</tr></thead><tbody>'+items.map(row=>'<tr class="border-t">'+cols.map(c=>'<td class="p-3 max-w-xs break-words">'+esc(row[c])+'</td>').join('')+(tab==='artisans'?'<td class="p-3"><button class="text-teal-700 underline" data-review="'+esc(row.id)+'" data-status="'+esc(row.status)+'">مراجعة</button></td>':tab==='disputes'&&['submitted','under_review'].includes(row.status)?'<td class="p-3"><button class="text-teal-700 underline" data-dispute="'+esc(row.id)+'">حسم</button></td>':'<td></td>')+'</tr>').join('')+'</tbody></table>';
 }
 $('rows').addEventListener('click',async e=>{
