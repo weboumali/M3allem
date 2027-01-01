@@ -1,4 +1,4 @@
-# وثائق مشروع معلّم
+# وثائق المنصة (اسم العمل الحالي: معلّم)
 
 هذه الوثائق تصف المنتج، قواعد العمل، المعمارية، الأمن، التنفيذ، والاختبارات. الهدف أن تكون مرجعاً عملياً لا مجرد سجل تاريخي.
 
@@ -43,6 +43,7 @@
 | [27_production_readiness_assessment](27_production_readiness_assessment.md) | تقييم جاهزية الإنتاج والأدلة والقيود | تقرير مرحلي |
 | [28_production_readiness_gap_register](28_production_readiness_gap_register.md) | سجل فجوات الإطلاق ومعايير الإغلاق | سجل متابعة |
 | [29_hosted_verification_addendum](29_hosted_verification_addendum.md) | إعادة تحقق مستضافة لـP1-C وP2-A | أدلة تشغيلية |
+| [30_brand_agnostic_architecture](30_brand_agnostic_architecture.md) | فصل الهوية التجارية والنطاق عن منطق المنصة | قرار معماري |
 
 ## قواعد قراءة الحالة
 
