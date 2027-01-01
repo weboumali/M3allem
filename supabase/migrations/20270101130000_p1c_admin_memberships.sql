@@ -19,3 +19,29 @@ SET role = EXCLUDED.role, is_active = EXCLUDED.is_active;
 
 COMMENT ON TABLE app_private.admin_memberships IS
 'Private administrator allow-list. Membership is checked server-side against a verified Supabase Auth identity; never expose through PostgREST.';
+
+
+-- The Edge Function checks membership through the caller's JWT context.
+-- The function reveals only a boolean and never exposes membership rows.
+CREATE OR REPLACE FUNCTION public.is_current_user_admin()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT COALESCE(
+    (auth.jwt() ->> 'email_verified') = 'true'
+    AND EXISTS (
+      SELECT 1
+      FROM app_private.admin_memberships m
+      WHERE lower(m.email) = lower(auth.jwt() ->> 'email')
+        AND m.is_active = true
+        AND m.role = 'admin'
+    ),
+    false
+  );
+$$;
+
+REVOKE ALL ON FUNCTION public.is_current_user_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.is_current_user_admin() TO authenticated;
