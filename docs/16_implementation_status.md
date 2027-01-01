@@ -19,11 +19,12 @@
 | Customer request UI | PRESENT / E2E PENDING | عقد API يحتاج اختبار رحلة كاملة |
 | Customer dashboard | NOT IMPLEMENTED | لا توجد لوحة متابعة كاملة |
 | Artisan dashboard read API | IMPLEMENTED / SECURITY CHECKED / SYNTHETIC INTEGRATION TESTED | تحقق الملكية عبر auth.uid()، فصل بيانات العميل قبل القبول، وإظهار التواصل بعد التعيين؛ أضيف اختبار pgTAP |
-| Artisan dashboard UI | IMPLEMENTED / BROWSER E2E PENDING | بيانات RPC حقيقية، قبول/رفض العروض وتحديث حالة التعيين والتغطية؛ يلزم اختبار متصفح بجلسة Auth حقيقية |
+| Artisan dashboard UI | IMPLEMENTED / MOCKED BROWSER E2E ADDED | أضيفت اختبارات Playwright تغطي تحميل اللوحة، قبول/رفض العرض، تحديث حالة المهمة، إخفاء بيانات العميل قبل القبول، حالة خطأ الخادم وتسجيل الخروج؛ الاختبارات تستخدم Supabase client mock ولا تثبت تكامل Auth/DB الحقيقي |
 | Admin dashboard | NOT IMPLEMENTED | الإدارة عبر RPC فقط حالياً |
 | Business notification sender | NOT IMPLEMENTED | notification_jobs queue فقط |
 | Real payment provider | OUT OF SCOPE | لا يوجد تحصيل فعلي |
 | pgTAP execution | NOT VERIFIED IN CI | اختبار لوحة الحرفي أضيف؛ يلزم تشغيل GitHub Actions أو Supabase CLI لإثبات نتائج suite كاملة |
+| Playwright browser suite | ADDED / CI RESULT PENDING | 4 اختبارات متصفح مع عميل Supabase اصطناعي؛ لا تمثل اختباراً مع جلسة أو بيانات حقيقية |
 | Concurrency/load tests | NOT RUN | غير متوفرة كدليل |
 | Backup restore drill | NOT RUN | غير متوفر كدليل |
 | Production security review | NOT RUN | لم تنفذ مراجعة مستقلة |
