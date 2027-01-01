@@ -118,7 +118,27 @@ async function main() {
     assert(once.assignments===1 && once.ledger===1 && once.quota===4,'same-offer race duplicated assignment, ledger, or quota consumption');
     const acceptRaceMs = Date.now()-t1;
 
-    // Race 2: accept versus reject. Exactly one terminal path wins.
+    // Invariant 2: the canonical dispatch model permits only one open offer per request.
+    // A second concurrent offer is not a valid state to race through acceptance:
+    // the partial unique index must reject it before it can reach the accept RPC.
+    const reqExclusive = await makeRequest('single-open-offer-invariant','offered');
+    const exclusiveOffer = await makeOffer(reqExclusive,artisans[0]);
+    let duplicateOfferBlocked = false;
+    try {
+      await makeOffer(reqExclusive,artisans[1]);
+    } catch (error) {
+      duplicateOfferBlocked = error.code === '23505' &&
+        error.constraint === 'lead_offers_one_open_offer_per_request';
+    }
+    assert(duplicateOfferBlocked,'a second open offer for the same request was not rejected by the unique invariant');
+    const exclusiveState = await privileged(
+      "select count(*) filter(where status='offered')::int open_offers,count(*)::int total_offers from public.lead_offers where request_id=$1",
+      [reqExclusive]
+    );
+    assert(exclusiveState.open_offers===1 && exclusiveState.total_offers===1,
+      'request does not retain exactly one open offer after duplicate-offer rejection');
+
+    // Race 3: accept versus reject. Exactly one terminal path wins.
     const req2 = await makeRequest('accept-vs-reject','offered');
     const offer2 = await makeOffer(req2,artisans[1]);
     const outcomes = await Promise.allSettled([
@@ -154,6 +174,16 @@ async function main() {
     assert(expiredState.active_assignments===0,'expired offer also created an active assignment');
     assert(expiredState.open_offers===1,'expiry did not dispatch exactly one next offer');
     assert(expiryRace.some(x=>x.status==='fulfilled'),'expiry race did not complete either worker or acceptance path');
+
+    // FIFO check: with no lock contention, the oldest eligible artisan must be selected.
+    const fifoRequests = [];
+    for (let i=0;i<4;i++) {
+      const requestId = await makeRequest('fifo-'+i,'verified');
+      const created = await privileged('select app_private.create_next_offer($1,NULL) as id',[requestId]);
+      const selected = await privileged('select artisan_id from public.lead_offers where id=$1',[created.id]);
+      assert(selected.artisan_id===artisans[0],'FIFO dispatch did not choose the oldest eligible artisan');
+      fifoRequests.push(requestId);
+    }
 
     // Burst dispatch: requests and artisan rows are locked by independent sessions.
     const burst = [];
@@ -197,8 +227,11 @@ async function main() {
     process.stdout.write(JSON.stringify({
       status:'PASS',run_id:tag,requests:REQUESTS,artisans:ARTISANS,rounds:ROUNDS,
       same_offer_acceptance:{assignment_id:accepts[0].id,quota_after:once.quota,ledger_events:once.ledger,elapsed_ms:acceptRaceMs},
+      single_open_offer_invariant:{duplicate_offer_blocked:duplicateOfferBlocked,...exclusiveState},
       accept_vs_reject:race,
       accept_vs_expire:expiredState,
+      fifo_oldest_artisan:artisans[0],
+      fifo_requests_checked:fifoRequests.length,
       concurrent_dispatch:coverage,
       latency_ms:{p50:percentile(durations,.50),p95:percentile(durations,.95),p99:percentile(durations,.99),max:Number(Math.max(...durations).toFixed(2))},
       note:'Measurements are from an isolated local database and are not a production capacity claim.'
