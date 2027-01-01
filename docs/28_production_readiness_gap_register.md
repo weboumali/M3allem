@@ -11,6 +11,10 @@ This register tracks gaps identified by the initial Production Readiness Assessm
 - **P1 — High:** must be closed before the related feature is enabled for real users; may be excluded from a deliberately limited launch only through an explicit risk decision.
 - **P2 — Improvement:** should be addressed before scale or as part of maintenance, without silently changing product rules.
 
+## Latest evidence pointer
+
+The latest hosted recheck is recorded in [docs/29_hosted_verification_addendum.md](29_hosted_verification_addendum.md). P1-C remains unverified end-to-end because the hosted Auth user count was zero at inspection; P2-A remains incomplete because no notification worker is deployed.
+
 ## Gap register
 
 | ID | Gap / required outcome | Priority | Current status | Closure evidence |
