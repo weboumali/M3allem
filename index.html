@@ -1074,7 +1074,7 @@
 
                 <div id="artisanRegSuccess" class="hidden text-center py-6">
                     <i class="fas fa-clock text-amber-500 text-5xl mb-4"></i>
-                    <h3 class="text-xl font-bold mb-2">تم استلام تسجيلك!</h3>
+                    <h3 class="text-xl font-bold mb-2">تم استلام ملفك للمراجعة.</h3>
                     <p class="text-slate-600 mb-2">حسابك الآن <strong class="text-amber-600">قيد مراجعة الإدارة</strong></p>
                     <p class="text-sm text-slate-500 mb-4">سيبقى ملفك قيد المراجعة. لن تتمكن من استقبال العروض حتى اعتماد الحساب.</p>
                     <button onclick="resetArtisanForm()" class="bg-primary-700 hover:bg-primary-800 text-white font-bold px-6 py-2.5 rounded-lg">
@@ -1215,7 +1215,7 @@
                 <section>
                     <div class="flex items-center justify-between gap-3 mb-4">
                         <h3 class="text-xl font-extrabold text-slate-900">العروض الواردة والسجل</h3>
-                        <span class="text-xs text-slate-500">آخر 50 عرضاً</span>
+                         
                     </div>
                     <div id="artisanDashboardOffers" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
                 </section>
@@ -1223,7 +1223,7 @@
                 <section>
                     <div class="flex items-center justify-between gap-3 mb-4">
                         <h3 class="text-xl font-extrabold text-slate-900">الطلبات المسندة إليك</h3>
-                        <span class="text-xs text-slate-500">آخر 50 تعييناً</span>
+                         
                     </div>
                     <div id="artisanDashboardAssignments" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
                 </section>
@@ -1233,7 +1233,7 @@
                     <div id="artisanDashboardCoverage" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 mb-4"></div>
                     <div id="artisanCoverageManager" class="hidden rounded-2xl border border-primary-100 bg-primary-50/50 p-5 text-right">
                         <h4 class="text-lg font-extrabold text-slate-900 mb-1">تعديل مناطق التغطية</h4>
-                        <p class="text-sm text-slate-600 mb-3">اختر الأحياء التي تستقبل فيها طلبات الخدمة. يمكنك تحديد حي واحد إلى 20 حياً.</p>
+                        <p class="text-sm text-slate-600 mb-3">اختر الأحياء التي تستطيع تقديم الخدمة فيها. يمكنك تحديد حي واحد إلى 20 حياً.</p>
                         <p id="artisanCoverageCity" class="font-bold text-primary-800 mb-3"></p>
                         <div id="artisanCoverageManageOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3" aria-live="polite"></div>
                         <p id="artisanCoverageManageCount" class="text-xs font-bold text-primary-700 mt-2"></p>
@@ -1300,7 +1300,7 @@
                                 <i class="fas fa-hourglass-half text-xl"></i>
                             </div>
                             <p class="font-bold text-slate-900 text-sm mb-1">4. انتظار الرد</p>
-                            <p class="text-xs text-slate-500">مهلة محددة</p>
+                            <p class="text-xs text-slate-500">مهلة الرد 25 دقيقة</p>
                         </div>
                     </div>
 
@@ -1957,7 +1957,7 @@ function artisanOfferStatusLabel(status) {
         accepted: 'قبلت العرض',
         rejected: 'رفضت العرض',
         expired: 'انتهت المهلة'
-    })[status] || status || 'غير معروف';
+    })[status] || status || 'حالة غير معروفة';
 }
 
 function artisanAssignmentStatusLabel(status) {
@@ -1997,7 +1997,7 @@ function renderArtisanDashboard(data) {
     const trade = artisan.trade?.name_ar || 'الخدمة غير محددة';
     const city = artisan.city?.name_ar || 'المدينة غير محددة';
     const statusLabel = artisan.status === 'approved' ? 'حساب معتمد' :
-        artisan.status === 'pending' ? 'الحساب قيد المراجعة' : 'حالة الحساب: ' + (artisan.status || 'غير معروفة');
+        artisan.status === 'pending' ? 'الحساب قيد المراجعة' : 'حالة الحساب غير معروفة';
     document.getElementById('artisanDashboardMeta').textContent = trade + ' · ' + city + ' · ' + statusLabel;
 
     document.getElementById('artisanStatOffers').textContent = stats.pending_offers ?? 0;
@@ -2051,9 +2051,9 @@ function renderArtisanDashboard(data) {
         card.appendChild(dashboardNode('p', 'text-sm text-slate-800 leading-7', assignment.request_description || 'لا يوجد وصف متاح.'));
         card.appendChild(dashboardNode('p', 'text-xs text-slate-500 mt-3', [assignment.neighborhood_name, assignment.city_name].filter(Boolean).join('، ') || 'المنطقة غير محددة'));
         card.appendChild(dashboardNode('p', 'text-xs text-slate-500 mt-1', 'تاريخ الإسناد: ' + formatDashboardDate(assignment.assigned_at)));
-        if (assignment.customer_name) card.appendChild(dashboardNode('p', 'text-sm text-slate-700 mt-3', 'العميل: ' + assignment.customer_name));
+        if (assignment.customer_name) card.appendChild(dashboardNode('p', 'text-sm text-slate-700 mt-3', 'اسم العميل: ' + assignment.customer_name));
         if (assignment.customer_phone_e164) {
-            const phone = dashboardNode('a', 'inline-flex mt-2 text-sm font-bold text-primary-700 underline', assignment.customer_phone_e164);
+            const phone = dashboardNode('a', 'inline-flex mt-2 text-sm font-bold text-primary-700 underline', 'رقم التواصل: ' + assignment.customer_phone_e164);
             phone.href = 'tel:' + assignment.customer_phone_e164;
             card.appendChild(phone);
         }
@@ -2093,7 +2093,7 @@ async function loadArtisanDashboard() {
     if (!supabaseClient || !currentArtisanId) return;
     const refresh = document.getElementById('artisanDashboardRefreshBtn');
     if (refresh) { refresh.disabled = true; refresh.textContent = 'جارٍ تحديث البيانات...'; }
-    setArtisanDashboardMessage('جارٍ تحميل بيانات لوحة التشغيل...');
+    setArtisanDashboardMessage('جارٍ تحميل بيانات حسابك…');
     try {
         const { data, error } = await supabaseClient.rpc('get_my_artisan_dashboard');
         if (error) throw error;
@@ -2203,7 +2203,7 @@ document.getElementById('artisanSendOtpBtn').addEventListener('click', async () 
     }
     const button = document.getElementById('artisanSendOtpBtn');
     button.disabled = true;
-    button.textContent = 'جارٍ الإرسال...';
+    button.textContent = 'جارٍ طلب رمز التحقق…';
     try {
         const { error } = await supabaseClient.auth.signInWithOtp({
             phone,
@@ -2234,7 +2234,7 @@ document.getElementById('artisanVerifyOtpBtn').addEventListener('click', async (
     }
     const button = document.getElementById('artisanVerifyOtpBtn');
     button.disabled = true;
-    button.textContent = 'جارٍ التحقق...';
+    button.textContent = 'جارٍ التحقق من حالة الطلب…';
     try {
         const { data, error } = await supabaseClient.auth.verifyOtp({
             phone: artisanOtpPhone,
@@ -2245,7 +2245,7 @@ document.getElementById('artisanVerifyOtpBtn').addEventListener('click', async (
         if (!data.user || !data.session || data.user.phone !== artisanOtpPhone) {
             throw new Error('OTP_SESSION_PHONE_MISMATCH');
         }
-        setArtisanAuthMessage('تم تأكيد رقم الهاتف بنجاح.', 'success');
+        setArtisanAuthMessage('تم تأكيد رقم الهاتف.', 'success');
         await setArtisanAuthenticated(data.user);
     } catch (error) {
         console.error('WhatsApp OTP verification failed:', error);
@@ -2381,7 +2381,7 @@ async function loadArtisanNeighborhoodOptions(citySlug) {
     const countLabel = document.getElementById('aCoverageCount');
     if (!container || !countLabel) return;
     container.innerHTML = '';
-    countLabel.textContent = 'لم يتم اختيار أي حي';
+    countLabel.textContent = 'لم تختر أي حي بعد.';
     if (!citySlug || !supabaseClient) {
         container.innerHTML = '<p class="text-sm text-slate-500">اختر المدينة أولاً لعرض الأحياء.</p>';
         return;
@@ -2579,7 +2579,7 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
     }
 
     errorDiv.classList.add('hidden');
-    submitText.textContent = 'جاري الإرسال...';
+    submitText.textContent = 'جارٍ إرسال الطلب…';
     spinner.classList.remove('hidden');
     submitBtn.disabled = true;
     try {
@@ -2610,8 +2610,8 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
     } catch (err) {
         console.error('تعذر حفظ طلب العميل:', err);
         const messages = {
-            CATALOG_TRADE_UNAVAILABLE: 'الخدمة المختارة غير متاحة حالياً.',
-            CATALOG_CITY_UNAVAILABLE: 'المدينة غير مفعلة حالياً.',
+            CATALOG_TRADE_UNAVAILABLE: 'نوع الخدمة المختار غير متاح حالياً.',
+            CATALOG_CITY_UNAVAILABLE: 'المدينة المختارة غير متاحة حالياً.',
             CATALOG_NEIGHBORHOOD_UNAVAILABLE: 'الحي المختار غير متاح حالياً.'
         };
         errorDiv.textContent = messages[err.message] || 'تعذر تأكيد حفظ الطلب. يمكنك إعادة المحاولة بأمان؛ لن يتكرر الطلب عند استخدام الرمز نفسه.';
@@ -2749,7 +2749,7 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
         return;
     }
 
-    submitText.textContent = 'جاري التسجيل...';
+    submitText.textContent = 'جارٍ إرسال الملف…';
     spinner.classList.remove('hidden');
     submitBtn.disabled = true;
     errorDiv.classList.add('hidden');
@@ -2778,7 +2778,7 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
             : 'تعذر إكمال إنشاء الملف. قد تكون بعض بيانات الملف الشخصي قد حُدّثت؛ تحقق من حسابك قبل إعادة المحاولة.';
         errorDiv.classList.remove('hidden');
     } finally {
-        submitText.textContent = 'تسجيل';
+        submitText.textContent = 'إرسال الملف للمراجعة';
         spinner.classList.add('hidden');
         submitBtn.disabled = false;
     }
