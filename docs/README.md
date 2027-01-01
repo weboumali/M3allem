@@ -43,4 +43,4 @@
 - **منشور** لا يعني مهيأً أو فعالاً.
 - **ledger simulated** لا يعني مالاً محصلاً أو ديناً حقيقياً.
 
-للحالة المتغيرة، اعتمد [16_implementation_status](16_implementation_status.md) و[15_test_strategy](15_test_strategy.md). لتغيير قاعدة تجارية، راجع [17_decisions_log](17_decisions_log.md).
+تقرير إغلاق P0: [21_p0_closure_report](21_p0_closure_report.md). للحالة المتغيرة، اعتمد [16_implementation_status](16_implementation_status.md) و[15_test_strategy](15_test_strategy.md). لتغيير قاعدة تجارية، راجع [17_decisions_log](17_decisions_log.md).
