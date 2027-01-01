@@ -1778,7 +1778,10 @@ const SUPABASE_URL = window.__M3ALLEM_SUPABASE_CONFIG__?.url || 'https://svmmvvp
 const SUPABASE_ANON_KEY = window.__M3ALLEM_SUPABASE_CONFIG__?.anonKey || 'sb_publishable_XuG3wbn-8I-rlsdEqNcf8Q_rPS-c4UC';
 
 const SUPABASE_CONFIGURED =
-    /^https:\/\/[^.]+\.supabase\.co$/.test(SUPABASE_URL) &&
+    (
+        /^https:\/\/[^.]+\.supabase\.co$/.test(SUPABASE_URL) ||
+        /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(SUPABASE_URL)
+    ) &&
     !SUPABASE_URL.includes('YOUR-PROJECT') &&
     Boolean(SUPABASE_ANON_KEY) &&
     !SUPABASE_ANON_KEY.includes('YOUR-ANON-KEY');
