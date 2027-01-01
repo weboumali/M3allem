@@ -224,9 +224,12 @@ async function main() {
     process.stdout.write(JSON.stringify({
       status:'PASS',run_id:tag,requests:REQUESTS,artisans:ARTISANS,rounds:ROUNDS,
       same_offer_acceptance:{assignment_id:accepts[0].id,quota_after:once.quota,ledger_events:once.ledger,elapsed_ms:acceptRaceMs},
-      competing_offers_same_request:competingState,\n      accept_vs_reject:race,
+      competing_offers_same_request:competingState,
+      accept_vs_reject:race,
       accept_vs_expire:expiredState,
-      fifo_oldest_artisan:artisans[0],\n      fifo_requests_checked:fifoRequests.length,\n      concurrent_dispatch:coverage,
+      fifo_oldest_artisan:artisans[0],
+      fifo_requests_checked:fifoRequests.length,
+      concurrent_dispatch:coverage,
       latency_ms:{p50:percentile(durations,.50),p95:percentile(durations,.95),p99:percentile(durations,.99),max:Number(Math.max(...durations).toFixed(2))},
       note:'Measurements are from an isolated local database and are not a production capacity claim.'
     },null,2)+'\n');
