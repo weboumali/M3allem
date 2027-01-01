@@ -62,7 +62,7 @@ GitHub: source of truth / pull requests / Actions CI
 | لوحة الحرفي | `get_my_artisan_dashboard` | الهوية من `auth.uid()` |
 | قبول العرض | `accept_lead_offer` | ذري + idempotency |
 | رفض العرض | `reject_lead_offer` | ملكية + حالة |
-| تحديث التعيين | `update_assignment_status` | ملكية وتسلسل حالات |
+| تحديث حالة الإسناد | `update_assignment_status` | ملكية وتسلسل حالات |
 | مناطق التغطية | `update_my_artisan_service_areas` | ملكية + مدينة/أحياء |
 | الإدارة | `admin-api` + RPCs إدارية | JWT مؤكد + عضوية |
 | إشعارات الأعمال | `notification-worker` + RPC queue | secret header + service role |
