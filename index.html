@@ -1778,7 +1778,10 @@ const SUPABASE_URL = window.__M3ALLEM_SUPABASE_CONFIG__?.url || 'https://svmmvvp
 const SUPABASE_ANON_KEY = window.__M3ALLEM_SUPABASE_CONFIG__?.anonKey || 'sb_publishable_XuG3wbn-8I-rlsdEqNcf8Q_rPS-c4UC';
 
 const SUPABASE_CONFIGURED =
-    /^https:\/\/[^.]+\.supabase\.co$/.test(SUPABASE_URL) &&
+    (
+        /^https:\/\/[^.]+\.supabase\.co$/.test(SUPABASE_URL) ||
+        /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(SUPABASE_URL)
+    ) &&
     !SUPABASE_URL.includes('YOUR-PROJECT') &&
     Boolean(SUPABASE_ANON_KEY) &&
     !SUPABASE_ANON_KEY.includes('YOUR-ANON-KEY');
@@ -1991,6 +1994,9 @@ async function setArtisanAuthenticated(user) {
                     : 'هذا الحساب غير متاح لتعديل مناطق التغطية حالياً.',
             artisan.status === 'pending' || artisan.status === 'approved' ? 'success' : 'error'
         );
+        // A restored authenticated artisan session must reveal the artisan mode too.
+        // The dashboard node can be visible while its #artisanMode ancestor remains hidden.
+        setMode('artisan');
         await loadArtisanDashboard();
     } else {
         currentArtisanId = null;
@@ -2354,21 +2360,26 @@ document.getElementById('artisanSignOutBtn').addEventListener('click', async () 
     setArtisanAuthMessage('تم تسجيل الخروج.', 'success');
 });
 
-async function restoreArtisanSession() {
-    if (!supabaseClient) return;
-    try {
-        const { data: { user }, error } = await supabaseClient.auth.getUser();
-        if (!error && user) await setArtisanAuthenticated(user);
-    } catch (error) {
-        console.warn('Could not restore artisan session:', error);
-    }
-}
-
 supabaseClient?.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT' || !session?.user) {
+    if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !session?.user)) {
         resetArtisanAuthUi();
-    } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
-        setArtisanAuthenticated(session.user);
+        return;
+    }
+
+    // INITIAL_SESSION is emitted after Supabase restores the persisted session
+    // during page startup. Defer application work until the auth callback exits:
+    // Supabase warns against awaiting Supabase calls inside onAuthStateChange.
+    if (
+        session?.user &&
+        (event === 'INITIAL_SESSION' ||
+         event === 'SIGNED_IN' ||
+         event === 'TOKEN_REFRESHED' ||
+         event === 'USER_UPDATED')
+    ) {
+        const user = session.user;
+        queueMicrotask(() => {
+            void setArtisanAuthenticated(user);
+        });
     }
 });
 
@@ -2858,8 +2869,8 @@ function initApp() {
         setMode('artisan');
     }
 
-    // Restore a verified phone session before enabling artisan registration.
-    restoreArtisanSession();
+    // Session restoration is handled only by INITIAL_SESSION in onAuthStateChange.
+    // Avoid a second concurrent setArtisanAuthenticated() call during startup.
 
     // Init tracking UI
     updateTrackUI();

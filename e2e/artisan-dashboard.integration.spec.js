@@ -12,6 +12,14 @@ test.beforeEach(async ({ page }) => {
   if (!localUrl || !anonKey || !phone || !password || !dbUrl || !artisanId) {
     throw new Error('Local Supabase integration environment is incomplete.');
   }
+
+  // Preserve browser-side failures in CI output so dashboard initialization
+  // errors are actionable instead of appearing only as a hidden element.
+  page.on('pageerror', error => console.error('[E2E pageerror]', error.stack || error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') console.error('[E2E browser console]', message.text());
+  });
+
   await page.addInitScript(({ url, key }) => {
     window.__M3ALLEM_SUPABASE_CONFIG__ = { url, anonKey: key };
   }, { url: localUrl, key: anonKey });
@@ -27,7 +35,39 @@ async function signInAndOpenDashboard(page) {
   expect(result.error, result.error || 'Supabase Auth sign-in failed').toBeNull();
   expect(result.signedIn).toBe(true);
   await page.reload();
-  await expect(page.locator('#artisanDashboardContent')).toBeVisible({ timeout: 15000 });
+  const dashboardMessage = page.locator('#artisanDashboardStatus');
+  try {
+    await expect(page.locator('#artisanDashboardContent')).toBeVisible({ timeout: 15000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(async () => {
+      const status = document.querySelector('#artisanDashboardStatus')?.textContent?.trim() || '(empty)';
+      const dashboardHidden = document.querySelector('#artisanDashboardContent')?.classList.contains('hidden') ?? null;
+      let session = null;
+      let sessionError = null;
+      let artisan = null;
+      let artisanError = null;
+      try {
+        const result = await window.supabase.createClient(
+          window.__M3ALLEM_SUPABASE_CONFIG__.url,
+          window.__M3ALLEM_SUPABASE_CONFIG__.anonKey
+        ).auth.getSession();
+        session = result.data.session?.user?.id || null;
+        sessionError = result.error?.message || null;
+      } catch (cause) { sessionError = cause.message; }
+      if (session) {
+        try {
+          const result = await window.supabase.createClient(
+            window.__M3ALLEM_SUPABASE_CONFIG__.url,
+            window.__M3ALLEM_SUPABASE_CONFIG__.anonKey
+          ).from('artisans').select('id,status').eq('user_id', session).maybeSingle();
+          artisan = result.data?.id || null;
+          artisanError = result.error?.message || null;
+        } catch (cause) { artisanError = cause.message; }
+      }
+      return { status, dashboardHidden, sessionUserId: session, sessionError, artisanId: artisan, artisanError };
+    });
+    throw new Error(`Dashboard did not initialize after session restore. Diagnostics: ${JSON.stringify(diagnostic)}`, { cause: error });
+  }
   await expect(page.locator('#artisanDashboardWelcome')).toContainText('حرفي اختبار تكاملي');
 }
 
