@@ -51,6 +51,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Deno for Edge Function type-checking
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check notification Edge Function
+        run: deno check --node-modules-dir=auto supabase/functions/notification-worker/index.ts
       - name: Check inline JavaScript and duplicate HTML IDs
         run: |
           python - <<'PY'
@@ -174,10 +180,14 @@ jobs:
       - name: Repeat P1-A concurrency and dispatch burst tests
         run: |
           set -euo pipefail
-          for iteration in 1 2 3; do
-            echo "===== P1-A independent run ${iteration}/3 ====="
-            CONCURRENCY_REQUESTS=32 CONCURRENCY_ARTISANS=8 CONCURRENCY_ROUNDS=3 npm run test:concurrency
-          done 2>&1 | tee p1a-concurrency-report.txt
+          {
+            # Run the queue-isolation test before P1-A creates its own pending offer notifications.
+            node e2e/notification-queue-concurrency.js
+            for iteration in 1 2 3; do
+              echo "===== P1-A independent run ${iteration}/3 ====="
+              CONCURRENCY_REQUESTS=32 CONCURRENCY_ARTISANS=8 CONCURRENCY_ROUNDS=3 npm run test:concurrency
+            done
+          } 2>&1 | tee p1a-concurrency-report.txt
       - name: Upload concurrency report
         if: always()
         uses: actions/upload-artifact@v4

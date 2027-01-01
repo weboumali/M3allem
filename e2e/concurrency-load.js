@@ -166,6 +166,9 @@ async function main() {
       authCall(users[2],'select public.accept_lead_offer($1,$2) as id',[offer3,randomUUID()]),
       privileged('select app_private.expire_due_lead_offers() as processed')
     ]);
+    // SKIP LOCKED may defer this row while the competing acceptance holds its lock.
+    // Retry once after both transactions settle so the harness tests eventual expiry, not scheduler timing.
+    await privileged('select app_private.expire_due_lead_offers() as processed');
     const expiredState = await privileged(
       "select (select status from public.lead_offers where id=$1) original_status,(select count(*)::int from public.assignments where request_id=$2 and status in ('assigned','in_progress')) active_assignments,(select count(*)::int from public.lead_offers where request_id=$2 and status='offered') open_offers",
       [offer3,req3]
