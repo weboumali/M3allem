@@ -175,11 +175,12 @@ jobs:
         run: |
           set -euo pipefail
           {
+            # Run the queue-isolation test before P1-A creates its own pending offer notifications.
+            node e2e/notification-queue-concurrency.js
             for iteration in 1 2 3; do
               echo "===== P1-A independent run ${iteration}/3 ====="
               CONCURRENCY_REQUESTS=32 CONCURRENCY_ARTISANS=8 CONCURRENCY_ROUNDS=3 npm run test:concurrency
             done
-            node e2e/notification-queue-concurrency.js
           } 2>&1 | tee p1a-concurrency-report.txt
       - name: Upload concurrency report
         if: always()
