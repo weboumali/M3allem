@@ -15,9 +15,8 @@ async function main() {
   const admin = createClient(apiUrl, serviceRoleKey, { auth: { persistSession: false } });
   const db = new Client({ connectionString: dbUrl });
   const phone = '+2126' + crypto.randomInt(10000000, 99999999);
-  const email = `m3allem-e2e-${crypto.randomUUID()}@example.test`;
   const password = crypto.randomBytes(24).toString('hex');
-  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  const created = await admin.auth.admin.createUser({ phone, password, phone_confirm: true });
   if (created.error || !created.data.user) throw created.error || new Error('Auth fixture user was not created.');
 
   try {
@@ -72,7 +71,7 @@ async function main() {
 
     process.stdout.write(`::add-mask::${password}\n`);
     fs.appendFileSync(process.env.GITHUB_ENV,
-      `M3ALLEM_E2E_EMAIL=${email}\nM3ALLEM_E2E_PASSWORD=${password}\nM3ALLEM_E2E_ARTISAN_ID=${artisanId}\n`);
+      `M3ALLEM_E2E_PHONE=${phone}\nM3ALLEM_E2E_PASSWORD=${password}\nM3ALLEM_E2E_ARTISAN_ID=${artisanId}\n`);
     process.stdout.write('Seeded isolated local Auth, artisan, two requests and two offers. Credentials were masked from logs.\n');
   } catch (error) {
     try { await db.query('rollback'); } catch {}
