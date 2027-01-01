@@ -95,7 +95,7 @@ test('real Auth, RLS, RPC offer lifecycle, PII boundary and assignment status', 
   expect(anonCheck.dashboardReturned).toBe(false);
   expect(anonCheck.dashboardError).not.toBeNull();
 
-  await page.getByRole('button', { name: 'قبول العرض' }).first().click();
+  await page.locator('#artisanDashboardOffers').getByRole('button', { name: 'قبول العرض', exact: true }).first().click();
   await expect(page.locator('#artisanDashboardAssignments')).toContainText('+212611122233');
   await expect(page.locator('#artisanStatFreeLeads')).toHaveText('4');
   await expect(page.locator('#artisanStatOffers')).toHaveText('1');
@@ -105,9 +105,9 @@ test('real Auth, RLS, RPC offer lifecycle, PII boundary and assignment status', 
   await page.getByRole('button', { name: 'تأكيد إتمام الطلب' }).click();
   await expect(page.locator('#artisanStatCompleted')).toHaveText('1');
 
-  await page.getByRole('button', { name: 'رفض العرض' }).click();
+  await page.locator('#artisanDashboardOffers').getByRole('button', { name: 'رفض العرض', exact: true }).click();
   await expect(page.locator('#artisanStatOffers')).toHaveText('0');
-  await expect(page.locator('#artisanDashboardOffers')).toContainText('مرفوض');
+  await expect(page.locator('#artisanDashboardOffers')).toContainText('رفضت العرض');
   await expect(page.locator('#artisanStatFreeLeads')).toHaveText('4');
 
   const db = new Client({ connectionString: dbUrl });

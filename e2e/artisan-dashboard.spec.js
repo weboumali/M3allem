@@ -16,7 +16,7 @@ test('accept offer, protect contact, and complete assignment',async({page})=>{
  await openDashboard(page);
  await expect(page.locator('#artisanStatOffers')).toHaveText('1');
  await expect(page.locator('#artisanDashboardOffers')).not.toContainText('+19999999999');
- await page.getByRole('button',{name:'قبول العرض'}).click();
+ await page.locator('#artisanDashboardOffers').getByRole('button',{name:'قبول العرض',exact:true}).click();
  await expect(page.locator('#artisanDashboardAssignments')).toContainText('+19999999999');
  await expect(page.locator('#artisanStatFreeLeads')).toHaveText('4');
  await page.getByRole('button',{name:'بدء تنفيذ الطلب'}).click();
@@ -27,8 +27,8 @@ test('accept offer, protect contact, and complete assignment',async({page})=>{
 });
 test('reject offer and reload server state',async({page})=>{
  await openDashboard(page);
- await page.getByRole('button',{name:'رفض العرض'}).click();
- await expect(page.locator('#artisanDashboardOffers')).toContainText('مرفوض');
+ await page.locator('#artisanDashboardOffers').getByRole('button',{name:'رفض العرض',exact:true}).click();
+ await expect(page.locator('#artisanDashboardOffers')).toContainText('رفضت العرض');
  await expect(page.locator('#artisanStatOffers')).toHaveText('0');
  await expect.poll(()=>page.evaluate(()=>window.__m3allemMock.calls.some(c=>c.name==='reject_lead_offer'))).toBe(true);
 });
@@ -36,7 +36,7 @@ test('shows server error instead of fabricated data',async({page})=>{
  await openDashboard(page);
  await page.evaluate(()=>{window.__m3allemMock.failDashboard=true});
  await page.locator('#artisanDashboardRefreshBtn').click();
- await expect(page.locator('#artisanDashboardStatus')).toContainText('لم نعرض بيانات تجريبية');
+ await expect(page.locator('#artisanDashboardStatus')).toContainText('لم نعرض بيانات غير مؤكدة');
  await expect(page.locator('#artisanDashboardContent')).toBeHidden();
 });
 test('signs out and hides dashboard',async({page})=>{
