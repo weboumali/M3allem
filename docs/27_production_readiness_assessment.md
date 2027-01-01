@@ -7,7 +7,7 @@
 
 ## Latest revalidation pointer
 
-The hosted P1-C and P2-A evidence was rechecked after this baseline. See [docs/29_hosted_verification_addendum.md](29_hosted_verification_addendum.md) for current membership grants, Auth account count, deployed admin-api state, notification queue schema and remaining gates. The original NO-GO decision remains in force.
+The hosted P1-C and P2-A evidence was rechecked after this baseline. See [docs/29_hosted_verification_addendum.md](29_hosted_verification_addendum.md) for current membership grants, Auth account count, deployed admin-api state, notification queue schema and remaining gates. PR #18 subsequently applied the membership RLS/auth-confirmation hardening migration to hosted Supabase; a later SQL verification confirmed it. Run 84 subsequently completed the repeated P1-A CI harness. The original NO-GO decision remains in force.
 
 ## Executive decision
 
@@ -81,14 +81,14 @@ Observed hosted state:
 - `admin-api` is deployed and ACTIVE, with `verify_jwt=true`.
 - Deployed function source validates the bearer token with Supabase Auth `getUser`, checks confirmed email, calls `is_current_user_admin()` in the caller JWT context, and only then uses a service-role client for admin data and mutations.
 - The deployed admin API limits page size and selects explicit columns. The requests projection includes customer name, phone, and request description; this is sensitive data and must remain restricted to authorized administrators.
-- The hosted `is_current_user_admin()` function is SECURITY DEFINER and checks JWT `email_verified` and email membership.
-- `app_private` schema usage was false for anon and true for authenticated in the inspected privilege query. The membership table's direct grants were not fully exhaustively audited in this assessment.
+- Historical baseline note: the original `is_current_user_admin()` checked a non-standard JWT `email_verified` claim. This was superseded by migration `20270101140000_p1c_admin_membership_rls_and_auth_confirmation.sql`, which checks `auth.users.email_confirmed_at` and the active allow-list membership.
+- A subsequent hosted SQL check confirmed RLS enabled on `app_private.admin_memberships`, no direct SELECT for anon/authenticated, SELECT for service_role, and `is_current_user_admin()` executable by authenticated but not anon. See docs/29 for exact evidence.
 - The hosted Auth user count query returned zero. This is a point-in-time observation and should be confirmed before enabling an admin login; the active membership row alone does not prove a corresponding usable Auth account exists.
 - `review_artisan` and `resolve_dispute` public wrappers were observed as non-SECURITY-DEFINER SQL wrappers, with execute privilege denied to anon and authenticated. Their private implementations and atomic audit/history effects require a full function-definition and transaction review before relying on them for live administration.
 
 Important documentation drift:
 - Earlier project notes described the admin migration and function as not yet applied/deployed.
-- Hosted inspection now reports the migration applied and `admin-api` active.
+- Hosted inspection now reports the admin migrations applied and `admin-api` active; the latest RLS/Auth-confirmation migration is recorded and verified.
 - Documentation must use the observed hosted state and record when it was checked. Do not infer that the production admin journey is usable solely from deployment metadata.
 
 Security review required before public launch:

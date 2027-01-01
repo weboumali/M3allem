@@ -1,6 +1,6 @@
 # 16 — حالة التنفيذ الفعلية
 
-- تاريخ الحالة: 2027-01-01 (بعد دمج P1-B وبدء P1-C)
+- تاريخ الحالة: 2027-01-01 (بعد دمج PR #17 وPR #18 وإعادة التحقق المستضاف)
 - المستودع: `weboumali/M3allem`
 - PR #5: [دمج سلامة الطلب والتعيين](https://github.com/weboumali/M3allem/pull/5) — merge commit `37c947bbd6c17ab00c04f37874ddf077589690ef`.
 - PR #6: [دمج سلامة دورة العرض](https://github.com/weboumali/M3allem/pull/6) — merge commit `030dc9047ca754f2a99437bd327ad762d33a762a`.
@@ -15,7 +15,7 @@
 | RLS | IMPLEMENTED / STRUCTURALLY VERIFIED | 17/17 و25 سياسة |
 | Catalog | IMPLEMENTED | 15 مدينة و58 حياً/منطقة نشطة |
 | Composite FK indexes | IMPLEMENTED / VERIFIED | الفهرسان المركبان مطبقان |
-| Atomic acceptance | IMPLEMENTED / CI TESTED | قبول ذري وidempotency وتحقق من الملكية؛ اختبارات التزامن الإنتاجي غير مثبتة |
+| Atomic acceptance | IMPLEMENTED / REPEATED CI TESTED | قبول ذري وidempotency؛ ثلاث دورات تزامن محلية مستقلة في Run 84 |
 | Offer expiry | IMPLEMENTED / CI TESTED | مهلة 25 دقيقة؛ وقت موحد للعرض والإشعار؛ دورة الانتهاء وإعادة التوزيع ضمن CI |
 | FIFO dispatch | IMPLEMENTED / TESTED | حسب أقدمية `artisans.created_at` ثم `id`؛ الاشتراك ليس عامل أولوية |
 | Artisan review RPC | IMPLEMENTED | لوحة الإدارة غير موجودة |
@@ -29,11 +29,11 @@
 | Artisan dashboard Read API | IMPLEMENTED / SECURITY CHECKED | تحقق من الهوية والملكية وحجب PII قبل التعيين |
 | Artisan dashboard UI | IMPLEMENTED / MOCK E2E PASS | الواجهة والعمليات متصلة؛ أربعة اختبارات mock ناجحة |
 | Artisan dashboard integration | PASS IN CI | `artisan-dashboard-e2e` PASS في Run 59 وRun 60 على Supabase محلي معزول |
-| Admin dashboard | IMPLEMENTED — CI PENDING | عضوية خاصة + Edge gateway + صفحة عربية أولية؛ تكامل Auth/RLS/E2E قيد التحقق |
+| Admin dashboard | IMPLEMENTED / DEPLOYED — AUTH E2E PENDING | RLS وgrants للعضوية متحققة مستضافاً؛ لا يوجد Auth user لإثبات دخول المدير |
 | Business notification sender | NOT IMPLEMENTED | notification_jobs queue فقط |
 | Database pgTAP in CI | PASS | Run 59 وRun 60؛ job `database-tests` |
 | Frontend syntax CI | PASS | Run 59 وRun 60؛ job `frontend-syntax` |
-| Concurrency/load | NOT VERIFIED | اختبارات lifecycle لا تعادل اختبار حمل أو سباق جلسات متزامنة |
+| P1-A concurrency harness | REPEATED CI PASS — Run 84 | ثلاث دورات مستقلة؛ 32/32 dispatch؛ single-open-offer constraint؛ FIFO متتابع لأربعة طلبات؛ ليس اختبار حمل إنتاجياً |
 | Backup restore | NOT VERIFIED | لا يوجد restore drill موثق |
 | Independent security review | NOT VERIFIED | لا يوجد تقرير مراجعة مستقلة |
 | Real WhatsApp OTP | NOT TESTED | لا يوجد إرسال فعلي مثبت |
@@ -54,7 +54,7 @@ PR #5 صحح تحقق ملكية المدينة/الحي في سياسات إد�
 - توثيق أي regression جديد برقم run وcommit واسم job.
 
 ### P1
-- P1-C لوحة الإدارة: التنفيذ الأولي في PR #11؛ CI والمراجعة الأمنية قيد الانتظار.
+- P1-C لوحة الإدارة: PR #18 مدمج؛ migration `20270101140000` مطبقة مستضافاً؛ Auth user الحقيقي واختبارات JWT/Edge API السلبية ما زالت مطلوبة.
 - بناء لوحة العميل.
 - تنفيذ عامل إرسال notification_jobs.
 - إضافة اختبارات تزامن/حمل وrestore drill ومراقبة تشغيلية.
