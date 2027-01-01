@@ -2620,6 +2620,11 @@ document.getElementById('clientOrderForm').addEventListener('submit', async (e) 
             storageStatus.textContent = 'تم حفظ الرمز على هذا الجهاز. يمكنك استخدامه لاحقاً في قسم تتبع الطلب.';
         } catch (storageError) {
             console.warn('تعذر حفظ رمز التتبع على هذا الجهاز:', storageError);
+            try {
+                sessionStorage.setItem('m3allem.customerTrackingToken', trackingToken);
+            } catch (sessionStorageError) {
+                console.warn('تعذر حفظ رمز التتبع في جلسة الصفحة:', sessionStorageError);
+            }
             storageStatus.textContent = 'تعذر حفظ الرمز على هذا الجهاز. احتفظ به أو انسخه قبل إغلاق هذه الصفحة.';
         }
         await loadCustomerTracking(trackingToken);
