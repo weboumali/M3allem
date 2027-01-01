@@ -54,14 +54,14 @@ Deno.serve(async (req: Request) => {
     if (req.method === "GET") {
       if (requestedAction === "artisans") {
         const { data, error, count } = await db.from("artisans")
-          .select("id,user_id,display_name,phone,city_id,trade_id,status,verification_level,created_at,updated_at", { count: "exact" })
+          .select("id,user_id,display_name,city_id,trade_id,status,verification_level,created_at,updated_at", { count: "exact" })
           .order("created_at", { ascending: false }).range(offset, offset + limit - 1);
         if (error) throw error;
         return reply(200, { data, count, limit, offset });
       }
       if (requestedAction === "requests") {
         const { data, error, count } = await db.from("requests")
-          .select("id,request_reference,customer_name,customer_phone_e164,description,city_id,neighborhood_id,trade_id,status,created_at,updated_at", { count: "exact" })
+          .select("id,customer_name,customer_phone_e164,description,city_id,neighborhood_id,trade_id,status,created_at,updated_at", { count: "exact" })
           .order("created_at", { ascending: false }).range(offset, offset + limit - 1);
         if (error) throw error;
         return reply(200, { data, count, limit, offset });
