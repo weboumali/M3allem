@@ -59,8 +59,9 @@ Edge Function secrets (لا تضعها في Git أو الواجهة):
 
 لا تنفذ الجدولة قبل نشر الوظيفة وضبط secrets واعتماد القالب. عند الجاهزية:
 - ثبّت pg_net في schema extensions وفق دليل Supabase، وتأكد من صلاحيات net.http_post على دور مالك cron.
-- خزّن Project URL وNOTIFICATION_WORKER_SECRET في Supabase Vault.
-- أنشئ cron job كل دقيقة يستدعي /functions/v1/notification-worker مع x-worker-secret، دون وضع الأسرار في SQL أو Git.
+- خزّن Project URL وNOTIFICATION_WORKER_SECRET وSupabase publishable key في Supabase Vault.
+- أنشئ cron job كل دقيقة يستدعي /functions/v1/notification-worker مع apikey يحمل publishable key وx-worker-secret يحمل السر الداخلي. لا تستخدم secret/service-role key في headers الخاصة بـ pg_net.
+- verify_jwt=false يعطل فحص JWT على مستوى المنصة لهذه الوظيفة فقط؛ المصادقة الفعلية داخل handler تتم بمقارنة x-worker-secret. publishable key ليس وسيلة المصادقة ولا يُعامل كسر.
 - راجع تحذير Supabase بأن headers المفكوكة في طابور pg_net قد تكون قابلة للقراءة من أدوار قاعدة البيانات التي تملك تسجيل الدخول؛ قيد صلاحيات الوصول ودوّر السر عند الحاجة.
 - لا ترسل service-role key داخل headers الخاصة بـ pg_net. العامل يستخدم مفتاح الخدمة من بيئة Edge Function فقط.
 
