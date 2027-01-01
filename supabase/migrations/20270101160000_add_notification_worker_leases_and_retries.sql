@@ -45,7 +45,7 @@ BEGIN
     SET status='failed', processed_at=pg_catalog.clock_timestamp(),
         last_error_code='max_attempts_exceeded', lease_token=NULL, lease_expires_at=NULL
     WHERE j.attempts >= j.max_attempts
-      AND (j.status IN ('pending','failed')
+      AND (j.status='pending'
         OR (j.status='processing' AND j.lease_expires_at <= pg_catalog.clock_timestamp()))
     RETURNING j.id
   ),
