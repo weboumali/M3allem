@@ -2547,8 +2547,8 @@ document.getElementById('artisanRegForm').addEventListener('submit', async (e) =
         return;
     }
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-    if (userError || !user || !artisanOtpPhone || normalizeMoroccanPhone(user.phone) !== artisanOtpPhone) {
-        errorDiv.textContent = 'يجب تأكيد رقم الهاتف قبل إرسال ملف الحرفي.';
+    if (userError || !user || normalizeMoroccanPhone(user.phone) !== normalizeMoroccanPhone(document.getElementById('aPhone').value)) {
+        errorDiv.textContent = 'يجب تسجيل الدخول برقم الهاتف المرتبط بهذا الحساب قبل إرسال ملف الحرفي.';
         errorDiv.classList.remove('hidden');
         return;
     }
@@ -2673,6 +2673,23 @@ function showPreviewToast(message) {
 function scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+// Keep the first logo click as scroll-to-top; three quick clicks open the admin route.
+let siteLogoClickCount = 0;
+let siteLogoClickResetTimer = null;
+document.getElementById('siteLogo')?.addEventListener('click', () => {
+    siteLogoClickCount += 1;
+    if (siteLogoClickResetTimer) clearTimeout(siteLogoClickResetTimer);
+    if (siteLogoClickCount >= 3) {
+        siteLogoClickCount = 0;
+        window.location.assign('/admin.html');
+        return;
+    }
+    siteLogoClickResetTimer = setTimeout(() => {
+        siteLogoClickCount = 0;
+        siteLogoClickResetTimer = null;
+    }, 900);
+});
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
